@@ -217,7 +217,7 @@ export default function HomePage() {
 
                     <div className="pt-2">
                       <Link
-                        href="https://app.domat.edu.pl/login"
+                        href="https://app.do-mat.pl/login"
                         className="block w-full rounded-xl bg-white/10 py-2.5 text-center text-xs font-bold text-white hover:bg-white/15 transition"
                       >
                         Zaloguj się do panelu →
