@@ -24,21 +24,21 @@ const TEAM: TeamMember[] = [
   {
     name: "Szymon Tokarski",
     role: "Lider  & Programista",
-    bio: "Odpowiada za wizję rozwoju platformy, współpracę ze szkołami oraz przekładanie potrzeb uczniów i nauczycieli na realne funkcje aplikacji.",
+    bio: "Odpowiada za wizję rozwoju platformy, współpracę ze szkołami i partnerami ",
     photoUrl: "/team/tokarski.jpg", // Podmień na np. "/team/jan-kowalski.jpg"
     initials: "ST",
   },
   {
     name: "Stanisław Zawierucha",
     role: "Współzałożyciel & Marketingowiec",
-    bio: "Promuje aplikację w social mediach i wśród uczniów",
+    bio: "Promuje aplikację w social mediach i wśród uczniów oraz odpowiada za kontakt z mediami",
     photoUrl: "", // Podmień na np. "/team/anna-nowak.jpg"
     initials: "SZ",
   },
   {
     name: "Szymon Lipiarz",
     role: "Współzałożyciel & Programista",
-    bio: "Dba o działanie aplikacji na urządzeniach.",
+    bio: "Dba o działanie aplikacji, przekuwa pomysł w realnie działające funkcje",
     photoUrl: "", // Podmień na np. "/team/piotr-wisniewski.jpg"
     initials: "SL",
   },
@@ -46,7 +46,7 @@ const TEAM: TeamMember[] = [
   {
     name: "Michał Bobrek",
     role: "Współzałozyciel  & Projektant",
-    bio: "Dba o wygląd aplikacji i marki domat, zajmuje się również promocją projektu.",
+    bio: "Dba o wygląd aplikacji i marki Domat",
     photoUrl: "/team/bobrek.jpeg", // Podmień na np. "/team/piotr-wisniewski.jpg"
     initials: "MB",
   },
