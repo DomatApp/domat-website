@@ -36,13 +36,13 @@ export const Navbar: React.FC = () => {
 
         <div className="flex items-center gap-3">
           <Link
-            href="https://app.domat.edu.pl/login"
+            href="https://app.do-mat.pl"
             className="hidden sm:inline-flex rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 transition"
           >
             Logowanie
           </Link>
           <Link
-            href="https://app.domat.edu.pl"
+            href="https://app.do-mat.pl"
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-500 to-pink-500 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-pink-500/25 hover:opacity-95 transition"
           >
             Przejdź do aplikacji

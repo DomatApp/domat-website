@@ -25,7 +25,7 @@ const TEAM: TeamMember[] = [
     name: "Szymon Tokarski",
     role: "Lider  & Programista",
     bio: "Odpowiada za wizję rozwoju platformy, współpracę ze szkołami i partnerami ",
-    photoUrl: "/team/tokarski.jpg", // Podmień na np. "/team/jan-kowalski.jpg"
+    photoUrl: "/team/tokarski.jpeg", // Podmień na np. "/team/jan-kowalski.jpg"
     initials: "ST",
   },
   {
@@ -217,7 +217,7 @@ export default function HomePage() {
 
                     <div className="pt-2">
                       <Link
-                        href="https://app.do-mat.pl/login"
+                        href="https://app.do-mat.pl/"
                         className="block w-full rounded-xl bg-white/10 py-2.5 text-center text-xs font-bold text-white hover:bg-white/15 transition"
                       >
                         Zaloguj się do panelu →
