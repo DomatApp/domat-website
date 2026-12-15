@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { DoMatLogo } from "@/components/DoMatLogo";
@@ -152,7 +153,7 @@ export default function HomePage() {
                     href="https://app.do-mat.pl"
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-pink-500 px-8 py-4 text-base font-bold text-white shadow-xl shadow-blue-600/20 hover:scale-[1.02] transition"
                   >
-                    Przejdź do aplikacji
+                    Przejdź do wersji beta aplikacji
                     <span>→</span>
                   </Link>
                   <Link
@@ -321,6 +322,19 @@ export default function HomePage() {
         </section>
 
         {/* 3. ZESPÓŁ (WIZYTÓWKI ZE ZDJĘCIEM, IMIENIEM, NAZWISKIEM, ROLĄ I OPISEM) */}
+        <section className="border-t border-white/10 py-10 sm:py-14">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <Image
+              src="/domat_baner.png"
+              alt="Baner projektu DoMat"
+              width={1999}
+              height={475}
+              className="h-auto w-full rounded-3xl border border-white/10 shadow-2xl"
+              priority
+            />
+          </div>
+        </section>
+
         <section
           id="zespol"
           className="border-t border-white/10 bg-slate-950/50 py-20 sm:py-28"
@@ -502,10 +516,10 @@ export default function HomePage() {
                     E-mail
                   </p>
                   <a
-                    href="mailto:szymontokarski@onet.eu"
+                    href="mailto:kontakt@zespol.do-mat.pl"
                     className="mt-2 block text-base font-bold text-white hover:text-pink-400 transition"
                   >
-                    szymontokarski@onet.eu
+                    kontakt@zespol.do-mat.pl
                   </a>
                   <p className="mt-1 text-xs text-slate-400">
                     Odpowiadamy zazwyczaj w ciągu 24h

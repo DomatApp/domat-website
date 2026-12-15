@@ -19,37 +19,14 @@ export const Footer: React.FC = () => {
           <Link href="/dla-szkol" className="hover:text-white transition">
             Narzędzia dla szkół
           </Link>
+
           <a
-            href="https://linkedin.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-blue-400 transition"
-          >
-            LinkedIn
-          </a>
-          <a
-            href="https://tiktok.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-pink-400 transition"
-          >
-            TikTok
-          </a>
-          <a
-            href="https://instagram.com"
+            href="https://www.instagram.com/domat_app/"
             target="_blank"
             rel="noopener noreferrer"
             className="hover:text-pink-400 transition"
           >
             Instagram
-          </a>
-          <a
-            href="https://youtube.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-blue-400 transition"
-          >
-            YouTube
           </a>
         </div>
       </div>

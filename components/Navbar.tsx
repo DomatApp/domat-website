@@ -45,7 +45,7 @@ export const Navbar: React.FC = () => {
             href="https://app.do-mat.pl"
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-500 to-pink-500 px-4 py-2.5 text-sm font-bold text-white shadow-lg shadow-pink-500/25 hover:opacity-95 transition"
           >
-            Przejdź do aplikacji
+            Przejdź do wersji beta aplikacji
             <span aria-hidden="true">→</span>
           </Link>
         </div>

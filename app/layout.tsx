@@ -8,7 +8,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://domat.edu.pl"),
+  metadataBase: new URL("https://do-mat.pl"),
   title: {
     default: "DoMat | Inteligentna Platforma do Nauki i Diagnozy Matematyki",
     template: "%s | DoMat",
@@ -23,22 +23,40 @@ export const metadata: Metadata = {
     "egzamin ósmoklasisty matematyka",
     "DoMat",
     "edukacja matematyczna",
+      "aplikacja edukacyjna",
+      "Nauka"
   ],
   authors: [{ name: "DoMat" }],
   openGraph: {
     type: "website",
     locale: "pl_PL",
-    url: "https://domat.edu.pl",
+    url: "https://do-mat.pl",
     siteName: "DoMat",
     title: "DoMat — Zrozum matematykę bez zgadywania",
     description:
       "Inteligentna platforma edukacyjna, która w kilka minut znajduje prawdziwe przyczyny trudności w matematyce i prowadzi ucznia krok po kroku do sukcesu.",
+    images: [
+      {
+        url: "/domat_baner.png",
+        width: 1999,
+        height: 475,
+        alt: "Baner projektu DoMat",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "DoMat | Inteligentna Nauka i Diagnoza Matematyki",
     description:
       "Platforma edukacyjna dla uczniów, nauczycieli i szkół. Precyzyjna diagnoza zaległości i indywidualna ścieżka nauki.",
+    images: [
+      {
+        url: "/domat_baner.png",
+        width: 1999,
+        height: 475,
+        alt: "Baner projektu DoMat",
+      },
+    ],
   },
   robots: {
     index: true,
