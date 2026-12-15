@@ -37,7 +37,7 @@ export const metadata: Metadata = {
       "Inteligentna platforma edukacyjna, która w kilka minut znajduje prawdziwe przyczyny trudności w matematyce i prowadzi ucznia krok po kroku do sukcesu.",
     images: [
       {
-        url: "/domat_baner.png",
+        url: "/domat.png",
         width: 1999,
         height: 475,
         alt: "Baner projektu DoMat",
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
       "Platforma edukacyjna dla uczniów, nauczycieli i szkół. Precyzyjna diagnoza zaległości i indywidualna ścieżka nauki.",
     images: [
       {
-        url: "/domat_baner.png",
+        url: "/domat.png",
         width: 1999,
         height: 475,
         alt: "Baner projektu DoMat",
