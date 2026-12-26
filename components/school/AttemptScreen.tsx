@@ -123,6 +123,8 @@ export function AttemptScreen({ assignmentId }: { assignmentId: string }) {
             onClick={() => {
               setAttempt(answered.result.attempt);
               setAnswered(null);
+              // Na telefonie przycisk jest na dole, a nowe pytanie i wynik zaczynają się od góry.
+              window.scrollTo(0, 0);
             }}
           >
             {answered.result.attempt.isFinished ? "Zobacz wynik" : "Następne pytanie"}
