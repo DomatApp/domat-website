@@ -32,7 +32,7 @@ export default function TeacherHomePage() {
           <Card className="text-center">
             <h2 className="text-lg font-bold text-white">Zacznij od pierwszej klasy</h2>
             <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-slate-300">
-              Potem wygenerujesz uczniom aliasy z PIN-ami i zadasz pierwszy dział. Nie potrzebujesz ich imion ani e-maili.
+              Potem dodasz uczniów po numerach z dziennika i zadasz pierwszy dział. Nie potrzebujesz ich imion ani e-maili.
             </p>
           </Card>
         ) : (

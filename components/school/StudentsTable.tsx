@@ -52,7 +52,7 @@ export function StudentsTable({
       </div>
 
       {data.students.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-400">Klasa jest pusta. Wybierz „Dodaj uczniów”, aby wygenerować aliasy i PIN-y.</p>
+        <p className="mt-3 text-sm text-slate-400">Klasa jest pusta. Wybierz „Dodaj uczniów”, i podaj numery z dziennika.</p>
       ) : (
         <>
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -97,7 +97,7 @@ export function StudentsTable({
                     <td className="p-4">
                       <input
                         key={notes[student.id] ?? ""} defaultValue={notes[student.id] ?? ""} maxLength={60}
-                        aria-label={`Notatka do ${student.alias}, tylko w tej przeglądarce`} placeholder="np. nr 7"
+                        aria-label={`Notatka do ${student.alias}, tylko w tej przeglądarce`} placeholder="np. ułamki"
                         onBlur={(e) => e.target.value.trim() !== (notes[student.id] ?? "") && setNote(student.id, e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                         className="w-32 rounded-lg border border-transparent bg-transparent px-2 py-1 text-slate-300 placeholder:text-slate-600 hover:border-white/15 focus:border-white/25 focus:bg-slate-950/60 focus:outline-none"
@@ -117,7 +117,7 @@ export function StudentsTable({
             {shown.length === 0 && <p className="p-8 text-center text-sm text-slate-400">Nikt nie pasuje do filtra.</p>}
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
-            Aliasy zastępują imiona, bo DoMat nie zbiera danych osobowych uczniów. Notatki przy aliasach zostają tylko w tej przeglądarce: nie wysyłamy ich na serwer i nie ma ich w pliku CSV.
+            Alias to klasa i numer z dziennika. Uczniowie są w kolejności z dziennika, a ich imion nie zapisujemy. Notatki przy aliasach zostają tylko w tej przeglądarce: nie wysyłamy ich na serwer i nie ma ich w pliku CSV.
           </p>
         </>
       )}
