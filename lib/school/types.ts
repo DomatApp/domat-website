@@ -18,6 +18,8 @@ export interface Invite {
   expiresAt: string;
   usedAt: string | null;
   teacher: string | null;
+  /** Pełny kod da się jeszcze odczytać. */
+  canReveal: boolean;
 }
 
 export interface ClassRow {
@@ -236,4 +238,11 @@ export interface Growth {
   improved: number;
   improvedEver: number;
   skillsLearned: number;
+}
+
+export interface Admin {
+  id: string;
+  email: string | null;
+  /** Wskazany w ustawieniach serwera, więc panel nie odbiera mu roli. */
+  isSuperAdmin: boolean;
 }

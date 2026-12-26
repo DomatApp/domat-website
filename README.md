@@ -22,7 +22,7 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Moduł dla szkół
 
-Ekrany `/szkola/*` i `/admin` (statystyki i szkoły) korzystają z API EduBackend (opis: `docs/modul-szkolny.md` w tamtym repozytorium).
+Ekrany `/szkola/*` i `/admin` (statystyki, szkoły i administratorzy) korzystają z API EduBackend (opis: `docs/modul-szkolny.md` w tamtym repozytorium).
 
 - Tokeny są w ciasteczkach `httpOnly`. Przeglądarka woła `/api/backend/*` i `/api/session/*`, a serwer Next.js dokłada token. Quiz na żywo łączy się z API bezpośrednio, jednorazowym biletem.
 - `proxy.ts` wpuszcza na ekrany tylko właściwą rolę. O dostępie do danych decyduje i tak API.
