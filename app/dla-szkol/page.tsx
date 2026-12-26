@@ -96,7 +96,7 @@ export default function DlaSzkolPage() {
 
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
-                href="https://app.domat.edu.pl"
+                href="https://app.do-mat.pl"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-pink-500 px-8 py-4 text-base font-bold text-white shadow-xl shadow-pink-500/20 hover:opacity-95 transition"
               >
                 Przejdź do panelu aplikacji →
