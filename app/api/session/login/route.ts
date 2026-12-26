@@ -1,7 +1,7 @@
 import { callApi, FOREIGN, isForeign, problem, rolesOf, saveStaff } from "@/lib/school/session";
 import { homeOf } from "@/lib/school/token";
 
-/** Logowanie nauczyciela i SuperAdmina tym samym kontem, co w aplikacji. */
+/** Logowanie nauczyciela i admina tym samym kontem, co w aplikacji. */
 export async function POST(request: Request) {
   if (isForeign(request)) return FOREIGN();
   const { email, password } = await request.json().catch(() => ({}));
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     await callApi("/api/auth/logout", {
       method: "POST", token: tokens.token, body: JSON.stringify({ refreshToken: tokens.refreshToken }),
     });
-    return problem(403, "To konto nie ma jeszcze dostępu do panelu szkoły. Użyj kodu aktywacyjnego.");
+    return problem(403, "To konto nie ma jeszcze dostępu do panelu. Nauczyciel musi użyć kodu aktywacyjnego.");
   }
   await saveStaff(tokens);
   return Response.json({ home: homeOf(roles) });

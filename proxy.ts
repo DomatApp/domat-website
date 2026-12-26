@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { homeOf, readClaims, TOKEN_COOKIE, type Role } from "@/lib/school/token";
 
-/** Kto może otworzyć ekran. Najdłuższy pasujący początek adresu wygrywa z ogólniejszym. */
+/** Kto może otworzyć ekran. Wygrywa pierwszy pasujący początek adresu, więc dokładniejszy stoi wyżej. */
 const RULES: [prefix: string, roles: Role[]][] = [
-  ["/admin", ["SuperAdmin"]],
+  ["/admin/admins", ["SuperAdmin"]],
+  ["/admin", ["SuperAdmin", "Admin"]],
   ["/szkola/panel", ["Teacher"]],
   ["/szkola/klasa", ["Teacher"]],
   ["/szkola/na-zywo", ["Teacher"]],

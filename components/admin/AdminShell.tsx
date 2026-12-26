@@ -5,19 +5,25 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Shell } from "@/components/school/Shell";
 import { FOCUS } from "@/components/school/buttonClass";
+import type { Role } from "@/lib/school/token";
+import { useRoles } from "./Roles";
 
-const TABS = [
+const TABS: [href: string, label: string, role?: Role][] = [
   ["/admin", "Statystyki"],
   ["/admin/schools", "Szkoły"],
-] as const;
+  ["/admin/admins", "Administratorzy", "SuperAdmin"],
+  // Nauczyciel z rolą admina loguje się prosto tutaj, więc stąd przechodzi do swoich klas.
+  ["/szkola/panel", "Moje klasy", "Teacher"],
+];
 
-/** Rama panelu admina: te same zakładki na każdym ekranie. */
+/** Rama panelu admina z zakładkami dla ról zalogowanej osoby. */
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const roles = useRoles();
   return (
     <Shell home="/admin" title="Panel admina">
-      <nav aria-label="Panel admina" className="mb-8 inline-flex gap-1 rounded-2xl border border-white/10 bg-slate-900/70 p-1">
-        {TABS.map(([href, label]) => {
+      <nav aria-label="Panel admina" className="mb-8 inline-flex flex-wrap gap-1 rounded-2xl border border-white/10 bg-slate-900/70 p-1">
+        {TABS.filter(([, , role]) => !role || roles.includes(role)).map(([href, label]) => {
           const current = pathname === href;
           return (
             <Link
