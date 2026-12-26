@@ -5,3 +5,35 @@
 html {
   scroll-behavior: smooth;
 }
+
+/* Śnieg z motywu świątecznego (components/HolidayTheme.tsx). */
+.holiday-flake {
+  position: absolute;
+  border-radius: 9999px;
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .holiday-flake {
+    top: 0 !important;
+    animation: holiday-fall linear infinite;
+  }
+}
+
+@keyframes holiday-fall {
+  from {
+    transform: translate3d(0, -5vh, 0);
+  }
+  25% {
+    transform: translate3d(14px, 22.5vh, 0);
+  }
+  50% {
+    transform: translate3d(0, 50vh, 0);
+  }
+  75% {
+    transform: translate3d(-14px, 77.5vh, 0);
+  }
+  to {
+    transform: translate3d(0, 105vh, 0);
+  }
+}
