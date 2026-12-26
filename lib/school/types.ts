@@ -197,3 +197,43 @@ export interface LiveState {
   } | null;
   ranking: LiveRank[];
 }
+
+export interface InteractionSummary {
+  from: string;
+  to: string;
+  tasksOpened: number;
+  answersSubmitted: number;
+  tasksCompleted: number;
+  /** Tylko zadania, bez tabliczki i rachunków. */
+  total: number;
+  drillsOpened: number;
+  drillAnswers: number;
+  drillsCompleted: number;
+}
+
+/** Panel admina (EduBackend, Infrastructure/Admin). Same liczby, bez danych pojedynczych uczniów. */
+export interface AdminStats {
+  at: string;
+  learners: {
+    total: number;
+    verified: number;
+    newIn7Days: number;
+    newIn30Days: number;
+    grades: { grade: number; learners: number }[];
+  };
+  active: { now: number; nowMinutes: number; today: number; in7Days: number; in30Days: number };
+  /** Ostatnie 30 dni, od najstarszego do dzisiaj. */
+  days: { date: string; active: number; newLearners: number; answered: number; correct: number }[];
+  schools: { schools: number; teachers: number; classes: number; students: number; activeNow: number; activeIn7Days: number };
+  interactionsThisWeek: InteractionSummary;
+  interactionsTotal: InteractionSummary;
+}
+
+/** Ilu uczniów podniosło poziom: opanowało umiejętność, w której wcześniej się myliło. */
+export interface Growth {
+  days: number;
+  answered: number;
+  improved: number;
+  improvedEver: number;
+  skillsLearned: number;
+}

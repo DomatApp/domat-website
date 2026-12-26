@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Shell } from "@/components/school/Shell";
+import { AdminShell } from "@/components/admin/AdminShell";
 import { Button, Card, Confirm, CopyButton, Field, Loading, Modal, Notice, Pill, type Tone } from "@/components/school/ui";
 import { api, messageOf, useAction, useApi } from "@/lib/school/api";
 import { formatDate, plural, students } from "@/lib/school/format";
@@ -21,7 +21,7 @@ export default function SchoolsPage() {
   const create = useAction();
 
   return (
-    <Shell home="/admin/schools" title="SuperAdmin">
+    <AdminShell>
       <h1 className="text-3xl font-extrabold text-white">Szkoły</h1>
       <p className="mt-2 text-sm text-slate-300">Dodaj szkołę i wygeneruj jednorazowe kody dla nauczycieli.</p>
 
@@ -74,7 +74,7 @@ export default function SchoolsPage() {
           ))
         )}
       </div>
-    </Shell>
+    </AdminShell>
   );
 }
 

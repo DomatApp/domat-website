@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { callApi, FOREIGN, isForeign, problem, readSession, relay } from "@/lib/school/session";
 
 /** Przekazuje zapytania paneli do API i dokłada token z ciasteczka. Inne części API nie są stąd dostępne. */
-const ALLOWED = ["admin/schools", "admin/invites", "school/"];
+const ALLOWED = ["admin/stats", "admin/schools", "admin/invites", "school/"];
 /** Te odpowiedzi zawierają tokeny, więc mają własne trasy w app/api/session. */
 const OWN_ROUTES = ["school/teacher/activate", "school/student/login", "school/live/ticket"];
 
