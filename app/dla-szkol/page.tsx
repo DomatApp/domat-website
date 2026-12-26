@@ -96,10 +96,10 @@ export default function DlaSzkolPage() {
 
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
-                href="https://app.do-mat.pl"
+                href="/szkola"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-pink-500 px-8 py-4 text-base font-bold text-white shadow-xl shadow-pink-500/20 hover:opacity-95 transition"
               >
-                Przejdź do panelu aplikacji →
+                Zaloguj się do panelu szkoły →
               </Link>
               <Link
                 href="/#kontakt"
@@ -170,7 +170,7 @@ export default function DlaSzkolPage() {
                   Udostępniasz link klasie
                 </h3>
                 <p className="mt-2 text-sm text-slate-300">
-                  Uczniowie dołączają do Twojej grupy na komputerze, tablecie
+                  Uczniowie logują się aliasem i PIN-em na komputerze, tablecie
                   lub smartfonie — w pracowni szkolnej albo w domu.
                 </p>
               </div>
@@ -196,18 +196,21 @@ export default function DlaSzkolPage() {
                   aplikacja wspiera ich w samodzielnym utrwalaniu materiału.
                 </p>
               </div>
+            </div>
 
-
-            <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-6">
-              <span className="text-xs font-bold text-indigo-400">KROK 3</span>
-              <h3 className="mt-2 text-lg font-bold text-white">
-                Co z rodo i danymi uczniów ?
+            <div className="mt-6 rounded-2xl border border-white/10 bg-slate-900/60 p-6">
+              <h3 className="text-lg font-bold text-white">
+                Co z RODO i danymi uczniów?
               </h3>
               <p className="mt-2 text-sm text-slate-300">
-                Uczniowie są przypisywani na podstawie numeru z dziennika do utworzonej klasy aplikacja nie wymusza zbierania od nich danych osobowych.
+                Uczeń dostaje losowy alias i PIN. Nie prosimy o imię, nazwisko
+                ani e-mail, a listę, kto ma który alias, prowadzi nauczyciel
+                poza DoMat.{" "}
+                <Link href="/polityka-prywatnosci#szkoly" className="font-semibold text-pink-300 hover:text-pink-200">
+                  Więcej o danych uczniów
+                </Link>
               </p>
             </div>
-          </div>
 
             <div className="mt-12 text-center">
               <Link

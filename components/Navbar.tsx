@@ -37,6 +37,12 @@ export const Navbar: React.FC = () => {
 
         <div className="flex items-center gap-3">
           <Link
+            href="/szkola"
+            className="hidden xl:inline-flex rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 transition"
+          >
+            Panel szkoły
+          </Link>
+          <Link
             href="https://app.do-mat.pl"
             className="hidden sm:inline-flex rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 transition"
           >

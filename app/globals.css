@@ -37,3 +37,46 @@ html {
     transform: translate3d(0, 105vh, 0);
   }
 }
+
+/* Karty z PIN-ami dla uczniów (components/school/PinCards.tsx): widać je tylko na wydruku. */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  body:has(> .print-sheet) {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5mm;
+  }
+
+  .print-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5mm;
+    padding: 5mm;
+    border: 1px dashed #666;
+    border-radius: 3mm;
+    font-size: 11pt;
+    break-inside: avoid;
+  }
+
+  .print-code {
+    font-size: 14pt;
+    letter-spacing: 0.05em;
+  }
+
+  .print-card small {
+    color: #444;
+    font-size: 8pt;
+  }
+}

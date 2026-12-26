@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
-type LegalSection = { title: string; body: React.ReactNode };
+type LegalSection = { id?: string; title: string; body: React.ReactNode };
 
 export function LegalPage({
   eyebrow,
@@ -43,7 +43,7 @@ export function LegalPage({
         <section className="border-t border-white/10 py-10 sm:py-14">
           <div className="mx-auto max-w-4xl space-y-5 px-4 sm:px-6 lg:px-8">
             {sections.map((section) => (
-              <article key={section.title} className="rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl sm:p-8">
+              <article key={section.title} id={section.id} className="scroll-mt-24 rounded-3xl border border-white/10 bg-slate-900/70 p-6 shadow-xl sm:p-8">
                 <h2 className="text-xl font-extrabold text-white">{section.title}</h2>
                 <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-300">{section.body}</div>
               </article>

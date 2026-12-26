@@ -21,6 +21,9 @@ export const Footer: React.FC = () => {
           <Link href="/dla-szkol" className="hover:text-white transition">
             Narzędzia dla szkół
           </Link>
+          <Link href="/szkola" className="hover:text-white transition">
+            Panel szkoły
+          </Link>
 
           <a
             href="https://www.instagram.com/domat_app/"

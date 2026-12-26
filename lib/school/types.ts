@@ -1,0 +1,197 @@
+/** Odpowiedzi API modułu szkolnego (EduBackend, Infrastructure/Schools). */
+
+export interface School {
+  id: string;
+  name: string;
+  createdAt: string;
+  teachers: number;
+  classes: number;
+  students: number;
+  openInvites: number;
+}
+
+export interface Invite {
+  id: string;
+  hint: string;
+  status: "active" | "used" | "expired" | "revoked";
+  createdAt: string;
+  expiresAt: string;
+  usedAt: string | null;
+  teacher: string | null;
+}
+
+export interface ClassRow {
+  id: string;
+  name: string;
+  grade: number;
+  code: string;
+  school: string;
+  students: number;
+  assignments: number;
+  createdAt: string;
+  archivedAt: string | null;
+}
+
+export interface TeacherHome {
+  schools: { id: string; name: string }[];
+  classes: ClassRow[];
+}
+
+export interface StudentCard {
+  id: string;
+  alias: string;
+  pin: string;
+}
+
+export interface StudentRow {
+  id: string;
+  alias: string;
+  isActive: boolean;
+  isLocked: boolean;
+  completed: number;
+  attempts: number;
+  effectiveness: number | null;
+  durationSeconds: number;
+  lastActiveAt: string | null;
+}
+
+export interface AssignmentRow {
+  id: string;
+  department: string;
+  taskCount: number;
+  timeLimitMinutes: number | null;
+  createdAt: string;
+  finishedBy: number;
+  effectiveness: number | null;
+}
+
+export interface ClassDashboard {
+  id: string;
+  name: string;
+  grade: number;
+  code: string;
+  school: string;
+  archivedAt: string | null;
+  summary: {
+    students: number;
+    studentsWithAttempts: number;
+    effectiveness: number | null;
+    completion: number | null;
+    durationSeconds: number;
+  };
+  students: StudentRow[];
+  assignments: AssignmentRow[];
+}
+
+export interface TaskReview {
+  question: string;
+  given: string | null;
+  correct: boolean;
+  answerText: string;
+  unit: string | null;
+  explanation: string;
+}
+
+export interface StudentDetails {
+  student: StudentRow;
+  attempts: {
+    id: string;
+    department: string;
+    correct: number;
+    total: number;
+    durationSeconds: number;
+    startedAt: string;
+    finishedAt: string;
+    tasks: TaskReview[];
+  }[];
+}
+
+export interface Department {
+  id: string;
+  name: string;
+  topics: string[];
+}
+
+export interface StudentAssignment {
+  id: string;
+  department: string;
+  taskCount: number;
+  timeLimitMinutes: number | null;
+  createdAt: string;
+  status: "todo" | "started" | "done";
+  best: number | null;
+  attempts: number;
+}
+
+export interface StudentHome {
+  alias: string;
+  className: string;
+  assignments: StudentAssignment[];
+}
+
+export interface TaskView {
+  question: string;
+  options: { id: string; text: string }[];
+  unit: string | null;
+}
+
+export interface AttemptView {
+  id: string;
+  assignmentId: string;
+  department: string;
+  total: number;
+  answered: number;
+  correct: number;
+  elapsedSeconds: number;
+  secondsLeft: number | null;
+  isFinished: boolean;
+  task: TaskView | null;
+  review: TaskReview[] | null;
+}
+
+export interface AnswerView {
+  correct: boolean | null;
+  answerText: string | null;
+  explanation: string | null;
+  attempt: AttemptView;
+}
+
+export interface LiveRank {
+  place: number;
+  alias: string;
+  points: number;
+  correctAnswers: number;
+  connected: boolean;
+}
+
+export interface LiveState {
+  type: "state";
+  phase: "lobby" | "question" | "summary" | "finished";
+  code: string;
+  department: string;
+  question: number;
+  questionCount: number;
+  seconds: number;
+  millisecondsLeft: number;
+  players: number;
+  answered: number;
+  task: TaskView | null;
+  solution: {
+    answer: string;
+    answerText: string;
+    explanation: string;
+    given: string | null;
+    correctCount: number;
+    counts: Record<string, number>;
+  } | null;
+  you: {
+    alias: string;
+    points: number;
+    hasAnswered: boolean;
+    correctAnswers: number;
+    place: number;
+    correct: boolean | null;
+    gained: number | null;
+  } | null;
+  ranking: LiveRank[];
+}
