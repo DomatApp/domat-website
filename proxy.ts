@@ -1,0 +1,38 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { homeOf, readClaims, TOKEN_COOKIE, type Role } from "@/lib/school/token";
+
+/** Kto może otworzyć ekran. Najdłuższy pasujący początek adresu wygrywa z ogólniejszym. */
+const RULES: [prefix: string, roles: Role[]][] = [
+  ["/admin", ["SuperAdmin"]],
+  ["/szkola/panel", ["Teacher"]],
+  ["/szkola/klasa", ["Teacher"]],
+  ["/szkola/na-zywo", ["Teacher"]],
+  ["/szkola/zadania", ["Student"]],
+  ["/szkola/gra", ["Student"]],
+];
+
+const SIGN_IN = ["/szkola", "/szkola/logowanie", "/szkola/uczen"];
+
+export function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const claims = readClaims(request.cookies.get(TOKEN_COOKIE)?.value);
+  // Token nauczyciela odnawia się sam, token ucznia nie.
+  const roles = claims && (claims.expiresAt > Date.now() || !claims.roles.includes("Student")) ? claims.roles : [];
+
+  if (SIGN_IN.includes(pathname)) {
+    return roles.length > 0 && !search ? NextResponse.redirect(new URL(homeOf(roles), request.url)) : NextResponse.next();
+  }
+
+  const rule = RULES.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  if (!rule) return NextResponse.next();
+  if (roles.length === 0) {
+    const target = new URL(rule[1].includes("Student") ? "/szkola/uczen" : "/szkola/logowanie", request.url);
+    target.searchParams.set("dalej", pathname);
+    return NextResponse.redirect(target);
+  }
+  return roles.some((role) => rule[1].includes(role))
+    ? NextResponse.next()
+    : NextResponse.rewrite(new URL("/brak-dostepu", request.url), { status: 403 });
+}
+
+export const config = { matcher: ["/admin/:path*", "/szkola/:path*"] };

@@ -20,6 +20,14 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Moduł dla szkół
+
+Ekrany `/szkola/*` i `/admin/schools` korzystają z API EduBackend (opis: `docs/modul-szkolny.md` w tamtym repozytorium).
+
+- Tokeny są w ciasteczkach `httpOnly`. Przeglądarka woła `/api/backend/*` i `/api/session/*`, a serwer Next.js dokłada token. Quiz na żywo łączy się z API bezpośrednio, jednorazowym biletem.
+- `proxy.ts` wpuszcza na ekrany tylko właściwą rolę. O dostępie do danych decyduje i tak API.
+- `DOMAT_API_URL` (opcjonalnie) zmienia adres API. Domyślnie `https://api.do-mat.pl`. Lokalnie: `DOMAT_API_URL=http://localhost:5117 npm run dev`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
