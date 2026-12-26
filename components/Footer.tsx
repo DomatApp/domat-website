@@ -1,10 +1,12 @@
 import React from "react";
 import Link from "next/link";
 import { DoMatLogo } from "./DoMatLogo";
+import { HolidayDrift } from "./HolidayTheme";
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="border-t border-white/10 py-10 bg-[#080D19]">
+    <footer className="relative border-t border-white/10 py-10 bg-[#080D19]">
+      <HolidayDrift />
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
         <div className="flex flex-col items-center sm:items-start gap-2">
           <DoMatLogo variant="full" />

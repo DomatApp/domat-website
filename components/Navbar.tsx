@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { DoMatLogo } from "./DoMatLogo";
+import { HolidayLights } from "./HolidayTheme";
 
 export const Navbar: React.FC = () => {
   return (
@@ -50,6 +51,7 @@ export const Navbar: React.FC = () => {
           </Link>
         </div>
       </div>
+      <HolidayLights />
     </header>
   );
 };

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { HolidaySnow } from "@/components/HolidayTheme";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -123,6 +124,7 @@ export default function RootLayout({
         className={`${jakarta.className} bg-[#0B1120] text-slate-100 antialiased selection:bg-pink-500 selection:text-white`}
       >
         {children}
+        <HolidaySnow />
       </body>
     </html>
   );
