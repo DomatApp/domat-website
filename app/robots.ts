@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/dashboard/", "/api/"],
     },
-    sitemap: "https://domat.edu.pl/sitemap.xml",
+    sitemap: "https://do-mat.pl/sitemap.xml",
   };
 }
