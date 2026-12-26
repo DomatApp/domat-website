@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { api, messageOf, useAction, useApi } from "@/lib/school/api";
 import { formatDate, formatDuration, formatPercent, plural, students as countStudents } from "@/lib/school/format";
 import { forgetNotes } from "@/lib/school/notes";
+import { MAX_REGISTER_NUMBER, parseNumbers, suggestNumbers } from "@/lib/school/register";
 import type { AssignmentRow, ClassDashboard, Department, StudentCard } from "@/lib/school/types";
 import { PinCards } from "./PinCards";
 import { Shell } from "./Shell";
@@ -122,8 +123,7 @@ export function ClassScreen({ id }: { id: string }) {
 
       {dialog === "students" && (
         <AddStudents
-          classId={data.id}
-          free={MAX_STUDENTS - data.students.length}
+          data={data}
           onClose={close}
           onCreated={(created) => {
             setCards(created);
@@ -189,10 +189,13 @@ export function ClassScreen({ id }: { id: string }) {
 }
 
 function AddStudents({
-  classId, free, onClose, onCreated,
-}: { classId: string; free: number; onClose: () => void; onCreated: (cards: StudentCard[]) => void }) {
+  data, onClose, onCreated,
+}: { data: ClassDashboard; onClose: () => void; onCreated: (cards: StudentCard[]) => void }) {
   const { busy, error, run } = useAction();
-  const [count, setCount] = useState(String(Math.min(25, free)));
+  const [text, setText] = useState(() => suggestNumbers(data.students.map((student) => student.alias), data.aliasPrefix));
+  const free = MAX_STUDENTS - data.students.length;
+  const numbers = parseNumbers(text);
+  const aliases = numbers?.map((number) => `${data.aliasPrefix}${number}`) ?? [];
   if (free <= 0) {
     return <Modal title="Dodaj uczniów" onClose={onClose}><Notice>Klasa ma już {MAX_STUDENTS} uczniów, czyli najwięcej, ile można.</Notice></Modal>;
   }
@@ -202,15 +205,23 @@ function AddStudents({
         className="space-y-5"
         onSubmit={(event) => {
           event.preventDefault();
-          void run(async () => onCreated(await api<StudentCard[]>("POST", `school/classes/${classId}/students`, { count: Number(count) })));
+          void run(async () => onCreated(await api<StudentCard[]>("POST", `school/classes/${data.id}/students`, { numbers })));
         }}
       >
         <Notice>
-          Wylosujemy aliasy, np. „BystryLis”, i 6-cyfrowe PIN-y. Do bazy nie trafiają imiona, nazwiska ani e-maile, więc listę, kto ma który alias, prowadzisz u siebie.
+          Alias to klasa i numer z dziennika, np. {data.aliasPrefix}19. Do każdego wylosujemy 6-cyfrowy PIN. Imion, nazwisk ani e-maili uczniów nie zapisujemy.
         </Notice>
-        <Field label="Ilu uczniów" type="number" min={1} max={free} required autoFocus value={count} onChange={(e) => setCount(e.target.value)} hint={`Możesz dodać jeszcze ${free}.`} />
+        <Field
+          label="Numery z dziennika" autoComplete="off" maxLength={200} required autoFocus value={text} onChange={(e) => setText(e.target.value)}
+          hint={`Np. 1-25 albo z pominięciem numeru: 1-12, 14-25. Możesz dodać jeszcze ${free}.`}
+        />
+        <p aria-live="polite" className="text-sm text-slate-300">
+          {aliases.length > 0
+            ? <>{countStudents(aliases.length)}: <b className="text-white">{aliases.length > 4 ? `${aliases.slice(0, 3).join(", ")} … ${aliases.at(-1)}` : aliases.join(", ")}</b></>
+            : `Wpisz numery od 1 do ${MAX_REGISTER_NUMBER}, rozdzielone przecinkami.`}
+        </p>
         {error && <Notice tone="error">{error}</Notice>}
-        <Button type="submit" disabled={busy} className="w-full">{busy ? "Losuję…" : "Wygeneruj aliasy i PIN-y"}</Button>
+        <Button type="submit" disabled={busy || !numbers} className="w-full">{busy ? "Losuję…" : "Dodaj uczniów i wylosuj PIN-y"}</Button>
       </form>
     </Modal>
   );

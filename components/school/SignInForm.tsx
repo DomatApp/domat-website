@@ -110,7 +110,7 @@ export function StudentSignIn({ initialCode }: { initialCode: string }) {
         }}
       >
         <Field label="Kod klasy" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={12} required value={classCode} onChange={(e) => setClassCode(e.target.value)} />
-        <Field label="Alias" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="np. BystryLis" maxLength={40} required value={alias} onChange={(e) => setAlias(e.target.value)} />
+        <Field label="Alias (klasa i numer z dziennika)" autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="np. 5a19" maxLength={40} required value={alias} onChange={(e) => setAlias(e.target.value)} />
         <Field label="PIN" type="password" inputMode="numeric" autoComplete="off" maxLength={6} required value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
         {error && <Notice tone="error">{error}</Notice>}
         <Button type="submit" disabled={busy} className="w-full">{busy ? "Loguję…" : "Wchodzę"}</Button>

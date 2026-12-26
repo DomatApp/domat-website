@@ -68,6 +68,8 @@ export interface AssignmentRow {
 export interface ClassDashboard {
   id: string;
   name: string;
+  /** Początek aliasów tej klasy, np. „5a” w „5a19”. */
+  aliasPrefix: string;
   grade: number;
   code: string;
   school: string;

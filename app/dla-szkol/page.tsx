@@ -204,7 +204,7 @@ export default function DlaSzkolPage() {
                 Co z rodo i danymi uczniów ?
               </h3>
               <p className="mt-2 text-sm text-slate-300">
-                Uczniowie są przypisywani do utworzonej klasy losowym aliasem i PIN-em, więc aplikacja nie wymusza zbierania od nich danych osobowych.
+                Uczniowie są przypisywani na podstawie numeru z dziennika do utworzonej klasy aplikacja nie wymusza zbierania od nich danych osobowych.
               </p>
             </div>
           </div>

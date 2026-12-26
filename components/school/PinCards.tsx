@@ -48,7 +48,7 @@ export function PinCards({
         ))}
       </ul>
       <p className="mt-4 text-xs leading-relaxed text-slate-400">
-        Kto dostał który alias, zapisz poza DoMat, np. w swoim zeszycie. Nie wpisujemy do bazy imion, nazwisk ani e-maili uczniów.
+        Alias to klasa i numer z dziennika, więc kartę rozdasz według listy w dzienniku. Nie zapisujemy imion, nazwisk ani e-maili uczniów.
       </p>
       <div className="mt-5 flex justify-end">
         {closing ? (

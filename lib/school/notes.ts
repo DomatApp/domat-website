@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 /**
- * Notatki nauczyciela przy aliasach, np. numer z dziennika. Zostają w tej przeglądarce:
+ * Notatki nauczyciela przy aliasach. Zostają w tej przeglądarce:
  * nie ma ich w bazie, w zapytaniach do serwera ani w eksporcie CSV.
  */
 const KEY = "domat-szkola-notatki";
