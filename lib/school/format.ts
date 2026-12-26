@@ -4,6 +4,13 @@ export const formatDate = (value: string) =>
 export const formatDateTime = (value: string) =>
   new Date(value).toLocaleString("pl-PL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
+/** Dzień bez godziny, np. „2026-12-26” jako „26 gru”. */
+export const formatDay = (value: string) =>
+  new Date(`${value}T12:00:00`).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
+
+export const formatTime = (value: string) =>
+  new Date(value).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
+
 /** Czas nauki: „45 s”, „12 min”, „1 godz. 5 min”. */
 export function formatDuration(seconds: number) {
   if (seconds < 60) return `${seconds} s`;

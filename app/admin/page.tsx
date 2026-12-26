@@ -1,0 +1,216 @@
+"use client";
+
+import React, { useEffect } from "react";
+import Link from "next/link";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { DayColumns } from "@/components/admin/DayColumns";
+import { buttonClass } from "@/components/school/buttonClass";
+import { Button, Card, Loading, Notice } from "@/components/school/ui";
+import { useApi } from "@/lib/school/api";
+import { formatDay, formatTime, plural, students } from "@/lib/school/format";
+import type { AdminStats, Growth, InteractionSummary } from "@/lib/school/types";
+
+const BLUE = "#338ced";
+const ORANGE = "#e76624";
+const REFRESH_MS = 60_000;
+
+const number = (value: number) => value.toLocaleString("pl-PL");
+const gradeName = (grade: number) => (grade <= 8 ? `Klasa ${grade}` : `Szkoła średnia, klasa ${grade - 8}`);
+
+export default function AdminHomePage() {
+  const { data, error, reload } = useApi<AdminStats>("admin/stats");
+  const growth = useApi<Growth>("admin/stats/growth");
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!document.hidden) void reload();
+    }, REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [reload]);
+
+  return (
+    <AdminShell>
+      <h1 className="text-3xl font-extrabold text-white">Statystyki</h1>
+      {!data ? (
+        <div className="mt-8"><Loading error={error} retry={reload} /></div>
+      ) : (
+        <>
+          <p className="mt-2 text-sm text-slate-300">Stan z {formatTime(data.at)}. Liczby odświeżają się same co minutę.</p>
+          {error && <Notice tone="warning" className="mt-4">Nie udało się odświeżyć: {error}</Notice>}
+          <Stats data={data} growth={growth} />
+        </>
+      )}
+    </AdminShell>
+  );
+}
+
+function Tile({ label, value, children }: { label: string; value: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <Card>
+      <h2 className="text-sm font-semibold text-slate-300">{label}</h2>
+      <p className="mt-2 text-4xl font-extrabold text-white">{value}</p>
+      <div className="mt-3 space-y-1 text-xs leading-relaxed text-slate-400">{children}</div>
+    </Card>
+  );
+}
+
+function Stats({ data, growth }: { data: AdminStats; growth: ReturnType<typeof useApi<Growth>> }) {
+  const { learners, active, days, schools } = data;
+  const dates = days.map((day) => day.date);
+  const answered = days.reduce((sum, day) => sum + day.answered, 0);
+  const correct = days.reduce((sum, day) => sum + day.correct, 0);
+
+  return (
+    <>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Tile label="Uczniowie w aplikacji" value={number(learners.total)}>
+          <p>{number(learners.verified)} z potwierdzonym e-mailem</p>
+          <p>Nowi: {number(learners.newIn7Days)} w 7 dni, {number(learners.newIn30Days)} w 30 dni</p>
+        </Tile>
+        <Tile label="Aktywni teraz" value={number(active.now)}>
+          <p>Korzystali z aplikacji w ostatnich {active.nowMinutes} minutach</p>
+        </Tile>
+        <Tile label="Rozwiązywali dziś zadania" value={number(active.today)}>
+          <p>{number(active.in7Days)} w 7 dni, {number(active.in30Days)} w 30 dni</p>
+        </Tile>
+        <Tile label="Podnieśli poziom" value={growth.data ? number(growth.data.improvedEver) : "–"}>
+          {growth.data ? (
+            <>
+              <p>
+                Z {number(growth.data.answered)}, którzy rozwiązywali zadania. W {growth.data.days} dni: {number(growth.data.improved)}
+              </p>
+              <p>Uczeń podnosi poziom, gdy opanuje umiejętność, w której wcześniej się mylił.</p>
+            </>
+          ) : growth.error ? (
+            <>
+              <p>{growth.error}</p>
+              <Button small look="secondary" onClick={growth.reload}>Spróbuj ponownie</Button>
+            </>
+          ) : (
+            <p role="status">Liczę…</p>
+          )}
+        </Tile>
+      </div>
+
+      <Card className="mt-4">
+        <h2 className="text-lg font-extrabold text-white">Ostatnie 30 dni</h2>
+        <p className="mt-1 text-sm text-slate-300">
+          {answered === 0
+            ? "Nikt jeszcze nie rozwiązał zadania."
+            : `${plural(answered, "odpowiedź", "odpowiedzi", "odpowiedzi")}, z tego ${Math.round((100 * correct) / answered)}% dobrych.`}
+        </p>
+        <div className="mt-6 grid gap-8 lg:grid-cols-3">
+          <DayColumns title="Aktywni uczniowie" dates={dates} series={[{ label: "uczniów", color: BLUE, values: days.map((day) => day.active) }]} />
+          <DayColumns
+            title="Odpowiedzi"
+            dates={dates}
+            series={[
+              { label: "dobre", color: BLUE, values: days.map((day) => day.correct) },
+              { label: "z błędem", color: ORANGE, values: days.map((day) => day.answered - day.correct) },
+            ]}
+          />
+          <DayColumns title="Nowe konta" dates={dates} series={[{ label: "nowych", color: BLUE, values: days.map((day) => day.newLearners) }]} />
+        </div>
+        <details className="mt-6">
+          <summary className="cursor-pointer text-sm font-semibold text-pink-300 hover:text-pink-200">Pokaż liczby w tabeli</summary>
+          <div className="mt-4 max-h-96 overflow-auto">
+            <table className="w-full min-w-[480px] text-right text-sm tabular-nums text-slate-300">
+              <thead className="border-b border-white/15 text-xs text-slate-400">
+                <tr>
+                  <th className="p-2 text-left">Dzień</th><th className="p-2">Aktywni</th><th className="p-2">Odpowiedzi</th>
+                  <th className="p-2">Dobre</th><th className="p-2">Nowe konta</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...days].reverse().map((day) => (
+                  <tr key={day.date} className="border-b border-white/5">
+                    <th scope="row" className="p-2 text-left font-normal">{formatDay(day.date)}</th>
+                    <td className="p-2">{number(day.active)}</td><td className="p-2">{number(day.answered)}</td>
+                    <td className="p-2">{number(day.correct)}</td><td className="p-2">{number(day.newLearners)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </Card>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <Card>
+          <h2 className="text-lg font-extrabold text-white">Uczniowie według klas</h2>
+          <ul className="mt-5 space-y-3">
+            {learners.grades.map(({ grade, learners: count }) => (
+              <li key={grade}>
+                <div className="flex justify-between text-sm text-slate-300">
+                  <span>{gradeName(grade)}</span><strong className="text-white">{number(count)}</strong>
+                </div>
+                <div className="mt-1 h-2 rounded-r" style={{ background: BLUE, width: `${(100 * count) / Math.max(...learners.grades.map((item) => item.learners))}%` }} />
+              </li>
+            ))}
+          </ul>
+          {learners.grades.length === 0 && <p className="text-sm text-slate-400">Nie ma jeszcze żadnego ucznia.</p>}
+        </Card>
+
+        <Card className="flex flex-col">
+          <h2 className="text-lg font-extrabold text-white">Szkoły</h2>
+          <dl className="mt-4 divide-y divide-white/5 text-sm">
+            <Row label="Szkoły" value={schools.schools} />
+            <Row label="Nauczyciele" value={schools.teachers} />
+            <Row label="Klasy" value={schools.classes} />
+            <Row label="Uczniowie w klasach" value={schools.students} />
+          </dl>
+          <p className="mt-3 text-xs leading-relaxed text-slate-400">
+            Aktywni: {students(schools.activeNow)} teraz, {number(schools.activeIn7Days)} w 7 dni. To konta od nauczycieli, nie są wliczone w liczby powyżej.
+          </p>
+          <Link href="/admin/schools" className={`mt-5 self-start ${buttonClass("secondary", true)}`}>Zarządzaj szkołami</Link>
+        </Card>
+
+        <Card>
+          <h2 className="text-lg font-extrabold text-white">Interakcje dla olimpiady</h2>
+          <Interactions week={data.interactionsThisWeek} total={data.interactionsTotal} />
+        </Card>
+      </div>
+    </>
+  );
+}
+
+function Row({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="flex justify-between py-2">
+      <dt className="text-slate-300">{label}</dt>
+      <dd className="font-bold tabular-nums text-white">{number(value)}</dd>
+    </div>
+  );
+}
+
+function Interactions({ week, total }: { week: InteractionSummary; total: InteractionSummary }) {
+  const rows: [string, keyof InteractionSummary][] = [
+    ["Otwarte zadania", "tasksOpened"],
+    ["Wysłane odpowiedzi", "answersSubmitted"],
+    ["Ukończone zadania", "tasksCompleted"],
+  ];
+  return (
+    <>
+      <table className="mt-4 w-full text-right text-sm tabular-nums text-slate-300">
+        <thead className="text-xs text-slate-400">
+          <tr><th /><th className="pb-2 pl-2 font-semibold">Ten tydzień</th><th className="pb-2 pl-2 font-semibold">Razem</th></tr>
+        </thead>
+        <tbody className="divide-y divide-white/5">
+          {rows.map(([label, key]) => (
+            <tr key={key}>
+              <th scope="row" className="py-2 text-left font-normal">{label}</th>
+              <td className="py-2">{number(week[key] as number)}</td><td className="py-2">{number(total[key] as number)}</td>
+            </tr>
+          ))}
+          <tr className="font-bold text-white">
+            <th scope="row" className="py-2 text-left">Suma</th>
+            <td className="py-2">{number(week.total)}</td><td className="py-2">{number(total.total)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="mt-3 text-xs leading-relaxed text-slate-400">
+        Osobno, poza sumą: tabliczka i rachunki, {plural(total.drillAnswers, "odpowiedź", "odpowiedzi", "odpowiedzi")} od początku.
+      </p>
+    </>
+  );
+}

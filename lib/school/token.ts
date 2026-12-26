@@ -22,5 +22,5 @@ export function readClaims(token: string | undefined): { roles: Role[]; expiresA
 export function homeOf(roles: Role[]) {
   if (roles.includes("Student")) return "/szkola/zadania";
   if (roles.includes("Teacher")) return "/szkola/panel";
-  return "/admin/schools";
+  return "/admin";
 }
