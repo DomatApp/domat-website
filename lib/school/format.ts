@@ -4,6 +4,9 @@ export const formatDate = (value: string) =>
 export const formatDateTime = (value: string) =>
   new Date(value).toLocaleString("pl-PL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
+/** Ostatnia aktywność ucznia. */
+export const lastSeen = (value: string | null) => (value ? formatDateTime(value) : "jeszcze nie");
+
 /** Dzień bez godziny, np. „2026-12-26” jako „26 gru”. */
 export const formatDay = (value: string) =>
   new Date(`${value}T12:00:00`).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
