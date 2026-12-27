@@ -28,6 +28,10 @@ Ekrany `/szkola/*` i `/admin` (statystyki, szkoły i administratorzy) korzystaj�
 - `proxy.ts` wpuszcza na ekrany tylko właściwą rolę. O dostępie do danych decyduje i tak API.
 - `DOMAT_API_URL` (opcjonalnie) zmienia adres API. Domyślnie `https://api.do-mat.pl`. Lokalnie: `DOMAT_API_URL=http://localhost:5117 npm run dev`.
 
+## Test braków
+
+`/test`: wybór klasy, 10 zadań bez konta i wynik z brakami. Przeglądarka pyta API bezpośrednio (`/api/gap-test`), bo limit prób liczy się po adresie IP. Klasy są w `lib/school/curriculum.ts`. Link do aplikacji ma `?test=<losowy numer testu>&poziom=<klasa>`, a aplikacja po zalogowaniu przenosi wynik na konto.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

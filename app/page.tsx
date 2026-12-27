@@ -148,13 +148,19 @@ export default function HomePage() {
                   testów.
                 </p>
 
-                <div className="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center lg:justify-start gap-4">
                   <Link
-                    href="https://app.do-mat.pl"
+                    href="/test"
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-pink-500 px-8 py-4 text-base font-bold text-white shadow-xl shadow-blue-600/20 hover:scale-[1.02] transition"
                   >
-                    Przejdź do wersji beta aplikacji
+                    Sprawdź swoje braki w 10 zadaniach
                     <span>→</span>
+                  </Link>
+                  <Link
+                    href="https://app.do-mat.pl"
+                    className="w-full sm:w-auto inline-flex items-center justify-center rounded-2xl border border-white/15 bg-white/5 px-7 py-4 text-base font-semibold text-slate-200 hover:bg-white/10 transition"
+                  >
+                    Przejdź do wersji beta aplikacji
                   </Link>
                   <Link
                     href="/dla-szkol"

@@ -8,8 +8,8 @@ import { Button } from "./ui";
 
 /** Odpowiedź na zadanie: kafelki do wyboru albo pole na liczbę. */
 export function TaskAnswer({
-  task, disabled, chosen, onAnswer,
-}: { task: TaskView; disabled: boolean; chosen?: string | null; onAnswer: (value: string) => void }) {
+  task, disabled, chosen, submitLabel = "Sprawdź", onAnswer,
+}: { task: TaskView; disabled: boolean; chosen?: string | null; submitLabel?: string; onAnswer: (value: string) => void }) {
   const [value, setValue] = useState("");
 
   if (task.options.length === 0) {
@@ -27,7 +27,7 @@ export function TaskAnswer({
           className={`w-full min-w-0 rounded-2xl border border-white/15 bg-slate-950/60 px-5 py-4 text-center text-2xl font-extrabold text-white disabled:opacity-70 ${FOCUS}`}
         />
         {task.unit && <span className="self-center text-lg font-bold text-slate-300">{task.unit}</span>}
-        <Button type="submit" disabled={disabled || !value}>Sprawdź</Button>
+        <Button type="submit" disabled={disabled || !value}>{submitLabel}</Button>
       </form>
     );
   }
