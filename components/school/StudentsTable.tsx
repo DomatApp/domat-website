@@ -5,7 +5,7 @@ import { api, messageOf, useApi } from "@/lib/school/api";
 import { downloadCsv } from "@/lib/school/csv";
 import { formatDateTime, formatDuration, formatPercent, plural } from "@/lib/school/format";
 import { forgetNotes, useNotes } from "@/lib/school/notes";
-import type { ClassDashboard, StudentCard, StudentDetails, StudentRow } from "@/lib/school/types";
+import type { ClassDashboard, GradeProgress, StudentCard, StudentDetails, StudentRow } from "@/lib/school/types";
 import { TaskReviewList } from "./TaskReviewList";
 import { Bar, Button, Confirm, Loading, Modal, Notice, Pill } from "./ui";
 
@@ -117,7 +117,7 @@ export function StudentsTable({
             {shown.length === 0 && <p className="p-8 text-center text-sm text-slate-400">Nikt nie pasuje do filtra.</p>}
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
-            Alias to klasa i numer z dziennika. Uczniowie są w kolejności z dziennika, a ich imion nie zapisujemy. Notatki przy aliasach zostają tylko w tej przeglądarce: nie wysyłamy ich na serwer i nie ma ich w pliku CSV.
+            Skuteczność i czas dotyczą zadań od Ciebie. Każdy uczeń dostaje pytania o innej trudności, więc umiejętności lepiej porównać w postępie po kliknięciu aliasu. Alias to klasa i numer z dziennika. Uczniowie są w kolejności z dziennika, a ich imion nie zapisujemy. Notatki przy aliasach zostają tylko w tej przeglądarce: nie wysyłamy ich na serwer i nie ma ich w pliku CSV.
           </p>
         </>
       )}
@@ -175,6 +175,9 @@ function StudentModal({
           </div>
           {problem && <Notice tone="error" className="mt-4">{problem}</Notice>}
 
+          <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-400">Postęp w działach</h3>
+          <StudentProgress id={id} />
+
           <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-400">Podejścia</h3>
           {data.attempts.length === 0 ? (
             <p className="mt-3 text-sm text-slate-400">Nie ma jeszcze ukończonych podejść.</p>
@@ -185,7 +188,10 @@ function StudentModal({
                   <summary className="cursor-pointer text-sm text-slate-300">
                     <b className="text-white">{attempt.department}</b> · {attempt.correct} z {attempt.total} · {formatDuration(attempt.durationSeconds)} · {formatDateTime(attempt.finishedAt)}
                   </summary>
-                  <div className="mt-4"><TaskReviewList tasks={attempt.tasks} /></div>
+                  <div className="mt-4">
+                    <TaskReviewList tasks={attempt.tasks} />
+                    {attempt.tasks.length < attempt.total && <p className="mt-3 text-sm text-slate-400">Brakuje zadań: {attempt.total - attempt.tasks.length}. Uczeń ich nie rozwiązał albo treść jest chwilowo niedostępna.</p>}
+                  </div>
                 </details>
               ))}
             </div>
@@ -219,9 +225,35 @@ function StudentModal({
             onClose();
           }}
         >
-          Konto i wszystkie wyniki tego ucznia znikną z bazy. Tego nie da się cofnąć.
+          Konto, wyniki i cała nauka tego ucznia w aplikacji znikną z bazy. Tego nie da się cofnąć.
         </Confirm>
       )}
     </Modal>
+  );
+}
+
+/** Liczy go algorytm z całej nauki ucznia: z zadań od nauczyciela i z własnych ćwiczeń. */
+function StudentProgress({ id }: { id: string }) {
+  const { data, error, reload } = useApi<GradeProgress>(`school/students/${id}/progress`);
+  if (!data) return <Loading error={error} retry={reload} />;
+  const percent = (progress: number) => Math.floor(100 * progress);
+  const started = data.departments.filter((department) => department.progress);
+  if (started.length === 0) return <p className="mt-3 text-sm text-slate-400">Uczeń nie opanował jeszcze żadnej umiejętności.</p>;
+  return (
+    <div className="mt-3 space-y-3">
+      {started.map((department) => (
+        <details key={department.id} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+          <summary className="cursor-pointer text-sm text-slate-300">
+            <b className="text-white">{department.name}</b> · {percent(department.progress!)}%
+            <Bar className="mt-2" value={percent(department.progress!)} label={`Postęp: ${department.name}`} />
+          </summary>
+          <ul className="mt-4 space-y-2 text-sm text-slate-300">
+            {department.topics.filter((topic) => topic.progress !== null).map((topic) => (
+              <li key={topic.name} className="flex justify-between gap-4"><span>{topic.name}</span><b className="text-white">{percent(topic.progress!)}%</b></li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
   );
 }

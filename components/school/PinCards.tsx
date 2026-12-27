@@ -6,6 +6,8 @@ import { downloadCsv } from "@/lib/school/csv";
 import type { StudentCard } from "@/lib/school/types";
 import { Button, Modal, Notice } from "./ui";
 
+const APP = "app.do-mat.pl";
+
 /** Świeżo wylosowane PIN-y. To jedyna chwila, gdy można je zobaczyć, wydrukować i pobrać. */
 export function PinCards({
   cards, className, classCode, onClose,
@@ -31,8 +33,8 @@ export function PinCards({
           look="secondary"
           onClick={() =>
             downloadCsv(`${className} PIN-y`, [
-              ["Kod klasy", "Alias", "PIN", "Adres logowania"],
-              ...cards.map((card) => [classCode, card.alias, { digits: card.pin }, address]),
+              ["Kod klasy", "Alias", "PIN", "Nauka", "Quiz na żywo"],
+              ...cards.map((card) => [classCode, card.alias, { digits: card.pin }, APP, address]),
             ])
           }
         >
@@ -68,7 +70,8 @@ export function PinCards({
           {cards.map((card) => (
             <div key={card.id} className="print-card">
               <strong>DoMat · {className}</strong>
-              <span>Wejdź na: <b>{address}</b></span>
+              <span>Nauka: <b>{APP}</b>, przycisk „Mam PIN od nauczyciela”</span>
+              <span>Quiz na żywo: <b>{address}</b></span>
               <span>Kod klasy: <b className="print-code">{classCode}</b></span>
               <span>Alias: <b className="print-code">{card.alias}</b></span>
               <span>PIN: <b className="print-code">{card.pin}</b></span>

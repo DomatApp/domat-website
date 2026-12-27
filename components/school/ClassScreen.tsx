@@ -170,7 +170,7 @@ export function ClassScreen({ id }: { id: string }) {
             }
           }}
         >
-          Znikną {countStudents(data.students.length)}, zadania i wszystkie wyniki. Tego nie da się cofnąć.
+          Znikną {countStudents(data.students.length)}, zadania, wszystkie wyniki i nauka uczniów w aplikacji. Tego nie da się cofnąć.
         </Confirm>
       )}
       {removing && (
@@ -266,7 +266,7 @@ function NewAssignment({ data, onClose, onCreated }: { data: ClassDashboard; onC
           <Field label="Liczba pytań" type="number" min={3} max={20} required value={taskCount} onChange={(e) => setTaskCount(e.target.value)} />
           <Field label="Limit czasu (min)" type="number" min={1} max={120} placeholder="bez limitu" value={limit} onChange={(e) => setLimit(e.target.value)} />
         </div>
-        <p className="text-xs leading-relaxed text-slate-400">Każde podejście losuje nowe liczby, więc uczeń może ćwiczyć wiele razy. Liczy się najlepszy wynik.</p>
+        <p className="text-xs leading-relaxed text-slate-400">Uczniowie rozwiązują zadania w aplikacji DoMat, a algorytm dobiera je każdemu do tego, co już umie. Można podchodzić wiele razy, liczy się najlepszy wynik.</p>
         {error && <Notice tone="error">{error}</Notice>}
         <Button type="submit" disabled={busy || !departmentId} className="w-full">{busy ? "Przygotowuję zadania…" : "Zadaj klasie"}</Button>
       </form>

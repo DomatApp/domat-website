@@ -18,9 +18,6 @@ export function formatDuration(seconds: number) {
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} godz. ${minutes % 60} min`;
 }
 
-/** Zegar: „3:07”. */
-export const formatClock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-
 export const formatPercent = (value: number | null) => (value === null ? "–" : `${value}%`);
 
 /** „1 uczeń”, „2 uczniów”: polska odmiana po liczbie. */

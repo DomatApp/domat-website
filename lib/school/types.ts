@@ -94,6 +94,13 @@ export interface TaskReview {
   answerText: string;
   unit: string | null;
   explanation: string;
+  /** Zadanie miało rysunek, którego panel nie pokazuje. */
+  hasDrawing?: boolean;
+}
+
+/** Postęp z modelu nauki. `null`: w temacie nie ma jeszcze zadań do oceny. */
+export interface GradeProgress {
+  departments: { id: string; name: string; progress: number | null; topics: { name: string; progress: number | null }[] }[];
 }
 
 export interface StudentDetails {
@@ -130,6 +137,7 @@ export interface StudentAssignment {
 export interface StudentHome {
   alias: string;
   className: string;
+  classCode: string;
   assignments: StudentAssignment[];
 }
 
@@ -137,27 +145,6 @@ export interface TaskView {
   question: string;
   options: { id: string; text: string }[];
   unit: string | null;
-}
-
-export interface AttemptView {
-  id: string;
-  assignmentId: string;
-  department: string;
-  total: number;
-  answered: number;
-  correct: number;
-  elapsedSeconds: number;
-  secondsLeft: number | null;
-  isFinished: boolean;
-  task: TaskView | null;
-  review: TaskReview[] | null;
-}
-
-export interface AnswerView {
-  correct: boolean | null;
-  answerText: string | null;
-  explanation: string | null;
-  attempt: AttemptView;
 }
 
 export interface LiveRank {
