@@ -243,11 +243,55 @@ export interface Usage {
   learning: PeopleCount;
   exam: PeopleCount;
   assignments: number;
-  /** Ćwiczenia, nie osoby: te wpisy nie mają konta ucznia. */
+  /** Ćwiczenia i walki, nie osoby: te wpisy nie mają konta ucznia. */
   drills: number;
+  battles: number;
   grades: { grade: number; learners: number }[];
   /** Bez nazwy, gdy model nie zna działu albo nie odpowiedział. */
   departments: { id: string; grade: number | null; name: string | null; learners: number; answered: number; correct: number }[];
+}
+
+export type PeriodLength = "Week" | "Month";
+
+/** `learners` to null, gdy wpisy nie mają konta ucznia; `unfinished` to null, gdy nie da się tego poznać. */
+export interface FeatureUse {
+  learners: number | null;
+  uses: number;
+  unfinished: number | null;
+}
+
+export interface PeriodStats {
+  from: string;
+  /** Ostatni dzień okresu, w trwającym okresie jeszcze przed nami. */
+  to: string;
+  newAccounts: number;
+  learners: number;
+  first: number;
+  stayed: number;
+  back: number;
+  sessions: number;
+  answered: number;
+  correct: number;
+  minutes: number;
+  learning: FeatureUse;
+  exam: FeatureUse;
+  assignments: FeatureUse;
+  drills: FeatureUse;
+  battles: FeatureUse;
+}
+
+export interface History {
+  /** Od najstarszego; ostatni jeszcze trwa. */
+  periods: PeriodStats[];
+  stopped: {
+    days: number;
+    everyone: number;
+    learners: number;
+    upTo5: number;
+    upTo20: number;
+    over20: number;
+    departments: { id: string; grade: number | null; name: string | null; learners: number }[];
+  };
 }
 
 /** Ilu uczniów podniosło poziom: opanowało umiejętność, w której wcześniej się myliło. */

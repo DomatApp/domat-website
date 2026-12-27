@@ -1,9 +1,11 @@
 "use client";
 
 import React from "react";
+import { Choice } from "@/components/admin/Choice";
 import { GradeBars } from "@/components/admin/GradeBars";
-import { Card, Loading, Notice } from "@/components/school/ui";
+import { Button, Card, Loading, Notice } from "@/components/school/ui";
 import type { useApi } from "@/lib/school/api";
+import { downloadCsv } from "@/lib/school/csv";
 import { plural, students } from "@/lib/school/format";
 import type { PeopleCount, Usage, UsageRange } from "@/lib/school/types";
 
@@ -27,19 +29,11 @@ export function UsageSection({ range, onRange, usage }: {
   const { data, error, reload } = usage;
   return (
     <Card className="mt-4">
-      <h2 className="text-lg font-extrabold text-white">Kto i gdzie korzysta z aplikacji</h2>
-      <div role="group" aria-label="Okres" className="mt-4 flex flex-wrap gap-2">
-        {RANGES.map(([value, label]) => (
-          <button
-            key={value} type="button" aria-pressed={range === value} onClick={() => onRange(value)}
-            className={`rounded-full border px-4 py-2 text-xs font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 ${
-              range === value ? "border-pink-500/50 bg-pink-500/15 text-pink-200" : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-extrabold text-white">Kto i gdzie korzysta z aplikacji</h2>
+        {data && <Button small look="secondary" onClick={() => exportUsage(data, RANGES.find(([value]) => value === range)![1])}>Eksport CSV</Button>}
       </div>
+      <div className="mt-4"><Choice label="Okres" options={RANGES} value={range} onChange={onRange} /></div>
       {data ? (
         <>
           {error && <Notice tone="warning" className="mt-4">Nie udało się odświeżyć: {error}</Notice>}
@@ -50,6 +44,27 @@ export function UsageSection({ range, onRange, usage }: {
       )}
     </Card>
   );
+}
+
+function exportUsage(data: Usage, range: string) {
+  const people = (label: string, count: PeopleCount) => [label, count.app + count.school, count.app, count.school];
+  downloadCsv(`DoMat korzystanie od ${data.since.slice(0, 10)}`, [
+    [`Okres: ${range}, od ${new Date(data.since).toLocaleString("pl-PL")}`],
+    ["", "Razem", "Z aplikacji", "Ze szkół"],
+    people("Zalogowali się", data.loggedIn),
+    people("Korzystali z aplikacji", data.used),
+    people("Nauka", data.learning),
+    people("Egzamin ósmoklasisty", data.exam),
+    ["Zadania od nauczyciela", data.assignments],
+    ["Tabliczka i rachunki (ćwiczenia)", data.drills],
+    ["Arena (walki)", data.battles],
+    [],
+    ["Klasa", "Korzystali"],
+    ...data.grades.map((item) => [item.grade, item.learners]),
+    [],
+    ["Dział", "Klasa", "Uczniowie", "Odpowiedzi", "Dobre"],
+    ...data.departments.map((item) => [item.name ?? item.id, item.grade ?? "", item.learners, item.answered, item.correct]),
+  ]);
 }
 
 function People({ label, count, children }: { label: string; count: PeopleCount; children: React.ReactNode }) {
@@ -69,6 +84,7 @@ function Numbers({ data }: { data: Usage }) {
     ["Egzamin ósmoklasisty", students(data.exam.app + data.exam.school)],
     ["Zadania od nauczyciela", students(data.assignments)],
     ["Tabliczka i rachunki", plural(data.drills, "ćwiczenie", "ćwiczenia", "ćwiczeń")],
+    ["Arena", plural(data.battles, "walka", "walki", "walk")],
   ];
   return (
     <>
@@ -91,8 +107,8 @@ function Numbers({ data }: { data: Usage }) {
             ))}
           </dl>
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
-            Ćwiczenia z rachunków zapisujemy bez konta ucznia, więc widać ich liczbę, a nie liczbę osób. Areny tu nie ma, bo walki nie są
-            zapisywane z datą.
+            Ćwiczenia i walki zapisujemy bez konta ucznia, więc widać ich liczbę, a nie liczbę osób. W walce dwóch uczniów każdy liczy się
+            osobno. Walki liczymy od 28 grudnia 2026.
           </p>
         </section>
         <section>

@@ -5,10 +5,12 @@ import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { DayColumns } from "@/components/admin/DayColumns";
 import { GradeBars } from "@/components/admin/GradeBars";
+import { HistorySection } from "@/components/admin/HistorySection";
 import { UsageSection } from "@/components/admin/UsageSection";
 import { buttonClass } from "@/components/school/buttonClass";
 import { Button, Card, Loading, Notice } from "@/components/school/ui";
 import { useApi } from "@/lib/school/api";
+import { downloadCsv } from "@/lib/school/csv";
 import { formatDay, formatTime, plural, students } from "@/lib/school/format";
 import type { AdminStats, Growth, InteractionSummary, Usage, UsageRange } from "@/lib/school/types";
 
@@ -110,8 +112,23 @@ function Stats({ data, growth, usage }: { data: AdminStats; growth: ReturnType<t
 
       {usage}
 
+      <HistorySection />
+
       <Card className="mt-4">
-        <h2 className="text-lg font-extrabold text-white">Ostatnie 30 dni</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-extrabold text-white">Ostatnie 30 dni</h2>
+          <Button
+            small look="secondary"
+            onClick={() =>
+              downloadCsv(`DoMat dni ${dates[0]} ${dates.at(-1)}`, [
+                ["Dzień", "Aktywni", "Odpowiedzi", "Dobre", "Nowe konta"],
+                ...days.map((day) => [day.date, day.active, day.answered, day.correct, day.newLearners]),
+              ])
+            }
+          >
+            Eksport CSV
+          </Button>
+        </div>
         <p className="mt-1 text-sm text-slate-300">
           {answered === 0
             ? "Nikt jeszcze nie rozwiązał zadania."
