@@ -258,12 +258,13 @@ export interface Usage {
   grades: { grade: number; learners: number }[];
   /** Bez nazwy, gdy model nie zna działu albo nie odpowiedział. */
   departments: { id: string; grade: number | null; name: string | null; learners: number; answered: number; correct: number }[];
-  learningWork: PlaceWork;
-  examWork: PlaceWork;
-  assignmentWork: PlaceWork;
-  drillWork: PlaceWork;
+  /** Tych i czasu starszy serwer nie podaje. */
+  learningWork?: PlaceWork;
+  examWork?: PlaceWork;
+  assignmentWork?: PlaceWork;
+  drillWork?: PlaceWork;
   /** Czas w aplikacji od `since`, czyli najwcześniej od początku pomiaru. */
-  time: { since: string; seconds: number; users: number; sessions: number } | null;
+  time?: { since: string; seconds: number; users: number; sessions: number } | null;
 }
 
 export type PeriodLength = "Week" | "Month";
@@ -285,7 +286,8 @@ export interface PeriodStats {
   stayed: number;
   back: number;
   sessions: number;
-  minutesInApp: number;
+  /** Starszy serwer tego nie podaje. */
+  minutesInApp?: number;
   answered: number;
   correct: number;
   /** Nad zadaniami. */
