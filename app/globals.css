@@ -27,6 +27,37 @@ html {
   .domat-bob {
     animation: domat-bob 3s ease-in-out infinite;
   }
+
+  .domat-pulse {
+    animation: domat-pulse 1.6s ease-in-out infinite;
+  }
+
+  .domat-grow {
+    animation: domat-grow 0.9s ease-out;
+  }
+
+  .domat-draw {
+    animation: domat-draw 0.9s ease-out;
+  }
+}
+
+@keyframes domat-pulse {
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 28px rgb(217 70 239 / 0.65);
+  }
+}
+
+@keyframes domat-grow {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes domat-draw {
+  from {
+    stroke-dasharray: 0 100;
+  }
 }
 
 @keyframes domat-bob {
