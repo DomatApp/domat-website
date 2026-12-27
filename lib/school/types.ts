@@ -213,9 +213,19 @@ export interface AdminStats {
   active: { now: number; nowMinutes: number; today: number; in7Days: number; in30Days: number };
   /** Ostatnie 30 dni, od najstarszego do dzisiaj. */
   days: { date: string; active: number; newLearners: number; answered: number; correct: number }[];
-  schools: { schools: number; teachers: number; classes: number; students: number; activeNow: number; activeIn7Days: number };
+  schools: { schools: number; teachers: number; classes: number; students: number; activeNow: number; activeToday?: number; activeIn7Days: number; activeIn30Days?: number };
+  /** Wejścia do aplikacji po przerwie `sessionBreakMinutes`. Starszy serwer ich nie podaje. */
+  sessions?: SessionCounts;
+  schoolSessions?: SessionCounts;
+  sessionBreakMinutes?: number;
   interactionsThisWeek: InteractionSummary;
   interactionsTotal: InteractionSummary;
+}
+
+export interface SessionCounts {
+  today: number;
+  in7Days: number;
+  in30Days: number;
 }
 
 /** Ilu uczniów podniosło poziom: opanowało umiejętność, w której wcześniej się myliło. */

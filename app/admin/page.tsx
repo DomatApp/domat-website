@@ -55,14 +55,14 @@ function Tile({ label, value, children }: { label: string; value: React.ReactNod
 }
 
 function Stats({ data, growth }: { data: AdminStats; growth: ReturnType<typeof useApi<Growth>> }) {
-  const { learners, active, days, schools } = data;
+  const { learners, active, days, schools, sessions, schoolSessions } = data;
   const dates = days.map((day) => day.date);
   const answered = days.reduce((sum, day) => sum + day.answered, 0);
   const correct = days.reduce((sum, day) => sum + day.correct, 0);
 
   return (
     <>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Tile label="Uczniowie w aplikacji" value={number(learners.total)}>
           <p>{number(learners.verified)} z potwierdzonym e-mailem</p>
           <p>Nowi: {number(learners.newIn7Days)} w 7 dni, {number(learners.newIn30Days)} w 30 dni</p>
@@ -72,6 +72,16 @@ function Stats({ data, growth }: { data: AdminStats; growth: ReturnType<typeof u
         </Tile>
         <Tile label="Rozwiązywali dziś zadania" value={number(active.today)}>
           <p>{number(active.in7Days)} w 7 dni, {number(active.in30Days)} w 30 dni</p>
+        </Tile>
+        <Tile label="Otwarcia aplikacji dziś" value={sessions ? number(sessions.today) : "–"}>
+          {sessions ? (
+            <>
+              <p>{number(sessions.in7Days)} w 7 dni, {number(sessions.in30Days)} w 30 dni</p>
+              <p>Wejście po co najmniej {data.sessionBreakMinutes} minutach przerwy.</p>
+            </>
+          ) : (
+            <p>Serwer jeszcze ich nie liczy.</p>
+          )}
         </Tile>
         <Tile label="Podnieśli poziom" value={growth.data ? number(growth.data.improvedEver) : "–"}>
           {growth.data ? (
@@ -160,7 +170,10 @@ function Stats({ data, growth }: { data: AdminStats; growth: ReturnType<typeof u
             <Row label="Uczniowie w klasach" value={schools.students} />
           </dl>
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
-            Aktywni: {students(schools.activeNow)} teraz, {number(schools.activeIn7Days)} w 7 dni. To konta od nauczycieli, nie są wliczone w liczby powyżej.
+            Aktywni: {students(schools.activeNow)} teraz, {schools.activeToday !== undefined && `${number(schools.activeToday)} dziś, `}
+            {number(schools.activeIn7Days)} w 7 dni{schools.activeIn30Days !== undefined && `, ${number(schools.activeIn30Days)} w 30 dni`}.
+            {schoolSessions && ` Otwarcia aplikacji: ${number(schoolSessions.today)} dziś, ${number(schoolSessions.in7Days)} w 7 dni, ${number(schoolSessions.in30Days)} w 30 dni.`}
+            {" "}To konta od nauczycieli, nie są wliczone w liczby powyżej.
           </p>
           <Link href="/admin/schools" className={`mt-5 self-start ${buttonClass("secondary", true)}`}>Zarządzaj szkołami</Link>
         </Card>
