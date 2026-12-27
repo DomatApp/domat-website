@@ -1,32 +1,38 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { DayColumns } from "@/components/admin/DayColumns";
+import { GradeBars } from "@/components/admin/GradeBars";
+import { UsageSection } from "@/components/admin/UsageSection";
 import { buttonClass } from "@/components/school/buttonClass";
 import { Button, Card, Loading, Notice } from "@/components/school/ui";
 import { useApi } from "@/lib/school/api";
 import { formatDay, formatTime, plural, students } from "@/lib/school/format";
-import type { AdminStats, Growth, InteractionSummary } from "@/lib/school/types";
+import type { AdminStats, Growth, InteractionSummary, Usage, UsageRange } from "@/lib/school/types";
 
 const BLUE = "#338ced";
 const ORANGE = "#e76624";
 const REFRESH_MS = 60_000;
 
 const number = (value: number) => value.toLocaleString("pl-PL");
-const gradeName = (grade: number) => (grade <= 8 ? `Klasa ${grade}` : `Szkoła średnia, klasa ${grade - 8}`);
 
 export default function AdminHomePage() {
   const { data, error, reload } = useApi<AdminStats>("admin/stats");
   const growth = useApi<Growth>("admin/stats/growth");
+  const [range, setRange] = useState<UsageRange>("Week");
+  const usage = useApi<Usage>(`admin/stats/usage?range=${range}`);
+  const reloadUsage = usage.reload;
 
   useEffect(() => {
     const timer = setInterval(() => {
-      if (!document.hidden) void reload();
+      if (document.hidden) return;
+      void reload();
+      void reloadUsage();
     }, REFRESH_MS);
     return () => clearInterval(timer);
-  }, [reload]);
+  }, [reload, reloadUsage]);
 
   return (
     <AdminShell>
@@ -37,7 +43,7 @@ export default function AdminHomePage() {
         <>
           <p className="mt-2 text-sm text-slate-300">Stan z {formatTime(data.at)}. Liczby odświeżają się same co minutę.</p>
           {error && <Notice tone="warning" className="mt-4">Nie udało się odświeżyć: {error}</Notice>}
-          <Stats data={data} growth={growth} />
+          <Stats data={data} growth={growth} usage={<UsageSection range={range} onRange={setRange} usage={usage} />} />
         </>
       )}
     </AdminShell>
@@ -54,7 +60,7 @@ function Tile({ label, value, children }: { label: string; value: React.ReactNod
   );
 }
 
-function Stats({ data, growth }: { data: AdminStats; growth: ReturnType<typeof useApi<Growth>> }) {
+function Stats({ data, growth, usage }: { data: AdminStats; growth: ReturnType<typeof useApi<Growth>>; usage: React.ReactNode }) {
   const { learners, active, days, schools, sessions, schoolSessions } = data;
   const dates = days.map((day) => day.date);
   const answered = days.reduce((sum, day) => sum + day.answered, 0);
@@ -102,6 +108,8 @@ function Stats({ data, growth }: { data: AdminStats; growth: ReturnType<typeof u
         </Tile>
       </div>
 
+      {usage}
+
       <Card className="mt-4">
         <h2 className="text-lg font-extrabold text-white">Ostatnie 30 dni</h2>
         <p className="mt-1 text-sm text-slate-300">
@@ -148,16 +156,7 @@ function Stats({ data, growth }: { data: AdminStats; growth: ReturnType<typeof u
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card>
           <h2 className="text-lg font-extrabold text-white">Uczniowie według klas</h2>
-          <ul className="mt-5 space-y-3">
-            {learners.grades.map(({ grade, learners: count }) => (
-              <li key={grade}>
-                <div className="flex justify-between text-sm text-slate-300">
-                  <span>{gradeName(grade)}</span><strong className="text-white">{number(count)}</strong>
-                </div>
-                <div className="mt-1 h-2 rounded-r" style={{ background: BLUE, width: `${(100 * count) / Math.max(...learners.grades.map((item) => item.learners))}%` }} />
-              </li>
-            ))}
-          </ul>
+          <GradeBars grades={learners.grades} />
           {learners.grades.length === 0 && <p className="text-sm text-slate-400">Nie ma jeszcze żadnego ucznia.</p>}
         </Card>
 

@@ -228,6 +228,28 @@ export interface SessionCounts {
   in30Days: number;
 }
 
+export type UsageRange = "HalfHour" | "Day" | "Week" | "Month" | "Quarter" | "HalfYear";
+
+/** Osobno konta założone w aplikacji i konta od nauczycieli. */
+export interface PeopleCount {
+  app: number;
+  school: number;
+}
+
+export interface Usage {
+  since: string;
+  loggedIn: PeopleCount;
+  used: PeopleCount;
+  learning: PeopleCount;
+  exam: PeopleCount;
+  assignments: number;
+  /** Ćwiczenia, nie osoby: te wpisy nie mają konta ucznia. */
+  drills: number;
+  grades: { grade: number; learners: number }[];
+  /** Bez nazwy, gdy model nie zna działu albo nie odpowiedział. */
+  departments: { id: string; grade: number | null; name: string | null; learners: number; answered: number; correct: number }[];
+}
+
 /** Ilu uczniów podniosło poziom: opanowało umiejętność, w której wcześniej się myliło. */
 export interface Growth {
   days: number;
