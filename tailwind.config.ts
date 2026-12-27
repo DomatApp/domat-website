@@ -9,6 +9,8 @@ const config: Config = {
   theme: {
     extend: {},
   },
+  // Na telefonie podświetlenie zostawałoby po dotknięciu na odpowiedzi w następnym zadaniu.
+  future: { hoverOnlyWhenSupported: true },
   plugins: [],
 };
 export default config;
