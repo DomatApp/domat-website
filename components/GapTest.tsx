@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { buttonClass } from "@/components/school/buttonClass";
+import { DoMatLogo } from "@/components/DoMatLogo";
+import { FOCUS } from "@/components/school/buttonClass";
 import { MathText } from "@/components/school/MathText";
 import { TaskAnswer } from "@/components/school/TaskAnswer";
-import { Bar, Button, Card, Notice } from "@/components/school/ui";
+import { Button, Notice } from "@/components/school/ui";
 import { GRADES, gradeName } from "@/lib/school/curriculum";
 import { plural } from "@/lib/school/format";
 import type { TaskView } from "@/lib/school/types";
@@ -27,8 +28,17 @@ interface TestState {
 
 const APP_URL = "https://app.do-mat.pl/";
 
+/** Co mówi pączek przy zadaniach, po kolei. Test nie zdradza, czy odpowiedź była dobra. */
+const LINES = [
+  "Zaczynamy! Nie ma limitu czasu.",
+  "Nie zgaduj. „Nie wiem” też dużo mi mówi.",
+  "Weź kartkę, jeśli wolisz liczyć na papierze.",
+  "Szukam przyczyny, a nie samych błędów.",
+  "Jeszcze chwila i wszystko wiem!",
+];
+
 /** Test bez konta: wybór klasy, zadania i braki. Odpowiedzi ocenia serwer. */
-export function GapTest({ apiUrl }: { apiUrl: string }) {
+export function GapTest({ apiUrl, titleTag: Title = "h2" }: { apiUrl: string; titleTag?: "h1" | "h2" }) {
   const [test, setTest] = useState<TestState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -73,86 +83,111 @@ export function GapTest({ apiUrl }: { apiUrl: string }) {
 
   if (!test) {
     return (
-      <Card className="text-center">
-        <h1 className="text-3xl font-extrabold text-white">Sprawdź swoje braki</h1>
-        <p className="mt-3 text-slate-300">
-          10 krótkich zadań z matematyki, bez konta i bez limitu czasu. Na końcu zobaczysz, od czego zacząć powtórkę.
-        </p>
-        <h2 className="mt-8 text-lg font-bold text-white">W której klasie jesteś?</h2>
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="domat-frame px-5 pb-7 pt-6 text-center sm:px-8">
+        <Donut size="mx-auto h-24 w-24 sm:h-32 sm:w-32" look={busy ? [0, -7] : [0, 5]} />
+        <p className="mt-3 text-sm font-bold text-pink-300">Ja mam jedną dziurę. A Ty?</p>
+        <Title className="mt-1 text-3xl font-extrabold text-white">Sprawdź swoją wiedzę</Title>
+        <p className="mt-2 text-slate-300">10 krótkich zadań z matematyki, bez konta. Od razu zobaczysz, od czego zacząć powtórkę.</p>
+        <p id="gap-test-grade" className="mt-6 text-lg font-bold text-white">W której klasie jesteś?</p>
+        <div role="group" aria-labelledby="gap-test-grade" className="mt-3 flex justify-center gap-2 sm:gap-3">
           {GRADES.map((grade) => (
-            <Button key={grade} look="secondary" className="text-base" disabled={busy} onClick={() => void send("", { grade })}>
-              {gradeName(grade)}
-            </Button>
+            <button
+              key={grade} type="button" aria-label={gradeName(grade)} disabled={busy} onClick={() => void send("", { grade })}
+              className={`h-16 min-w-0 max-w-20 flex-1 rounded-2xl border-2 border-fuchsia-500/50 bg-[#1A2036] text-2xl font-extrabold text-white transition enabled:hover:border-fuchsia-400 enabled:hover:bg-fuchsia-500/25 disabled:opacity-50 ${FOCUS}`}
+            >
+              {grade}
+            </button>
           ))}
         </div>
         {problem}
-      </Card>
+      </div>
     );
   }
 
   if (test.task) {
     return (
-      <>
-        <p className="mb-2 text-sm font-bold text-slate-300">Zadanie {test.number} z {test.total}</p>
-        <Bar value={((test.number - 1) / test.total) * 100} label="Postęp testu" />
-        <Card className="mt-6">
-          <h1 ref={heading} tabIndex={-1} className="text-xl font-bold leading-relaxed text-white focus:outline-none">
-            <MathText>{test.task.question}</MathText>
-          </h1>
-          <div className="mt-6">
-            <TaskAnswer key={test.number} task={test.task} disabled={busy} chosen={chosen} submitLabel="Dalej" onAnswer={answer} />
+      <div className="domat-frame px-5 pb-6 pt-5 sm:px-8">
+        <div className="flex items-center gap-4">
+          <div
+            role="progressbar" aria-label="Postęp testu" aria-valuenow={test.number - 1} aria-valuemin={0} aria-valuemax={test.total}
+            className="h-3 flex-1 overflow-hidden rounded-full bg-white/15"
+          >
+            <div className="h-full rounded-full bg-fuchsia-500 transition-[width] duration-500" style={{ width: `${((test.number - 1) / test.total) * 100}%` }} />
           </div>
-          <div className="mt-5 text-center">
-            <Button look="quiet" disabled={busy} onClick={() => answer(null)}>Nie wiem</Button>
-          </div>
-          {problem}
-        </Card>
-      </>
+          <p className="font-extrabold text-white"><span className="sr-only">Zadanie </span>{test.number}/{test.total}</p>
+        </div>
+        <div className="mt-5 flex items-center gap-3">
+          <Donut size="h-16 w-16 shrink-0" look={busy ? [0, -7] : [6, 5]} />
+          <p className="rounded-2xl rounded-bl-none bg-[#241C3F] px-4 py-2.5 text-sm font-semibold text-slate-100">
+            {LINES[Math.floor(((test.number - 1) / test.total) * LINES.length)]}
+          </p>
+        </div>
+        <Title ref={heading} tabIndex={-1} className="mt-5 scroll-mt-28 text-xl font-bold leading-relaxed text-white focus:outline-none">
+          <MathText>{test.task.question}</MathText>
+        </Title>
+        <div className="mt-5">
+          <TaskAnswer key={test.number} task={test.task} disabled={busy} chosen={chosen} submitLabel="Dalej" onAnswer={answer} />
+        </div>
+        <Button look="quiet" className="mt-4 w-full" disabled={busy} onClick={() => answer(null)}>Nie wiem</Button>
+        {problem}
+      </div>
     );
   }
 
-  return <Result test={test} heading={heading} onRestart={() => setTest(null)} />;
+  return <Result test={test} heading={heading} titleTag={Title} onRestart={() => setTest(null)} />;
+}
+
+function Donut({ size, look }: { size: string; look: [number, number] }) {
+  return <div aria-hidden="true" className={`domat-bob ${size}`}><DoMatLogo variant="icon" className="h-full w-full" look={look} /></div>;
 }
 
 function Result({
-  test, heading, onRestart,
-}: { test: TestState; heading: React.RefObject<HTMLHeadingElement>; onRestart: () => void }) {
+  test, heading, titleTag: Title, onRestart,
+}: { test: TestState; heading: React.RefObject<HTMLHeadingElement>; titleTag: "h1" | "h2"; onRestart: () => void }) {
   const { correct, gaps, known } = test.result!;
   return (
-    <>
-      <Card>
-        <p className="text-sm font-bold text-pink-300">{gradeName(test.grade)} · dobre odpowiedzi: {correct} z {test.total}</p>
-        <h1 ref={heading} tabIndex={-1} className="mt-2 text-3xl font-extrabold text-white focus:outline-none">
-          {gaps.length === 0 ? "Nie widać braków" : `Do powtórki: ${plural(gaps.length, "umiejętność", "umiejętności", "umiejętności")}`}
-        </h1>
-        {gaps.length === 0 ? (
-          <p className="mt-3 text-slate-300">Podstawy, które sprawdził test, są w porządku. W aplikacji możesz przejść do trudniejszych zadań.</p>
-        ) : (
-          <ol className="mt-5 space-y-3">
-            {gaps.map((gap, index) => (
-              <li key={gap.name} className="flex gap-4 rounded-2xl border border-pink-500/30 bg-pink-500/10 p-4">
-                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-pink-500/20 text-sm font-extrabold text-pink-300">{index + 1}</span>
-                <div>
-                  <p className="font-bold text-white first-letter:uppercase">{gap.name}</p>
-                  <p className="mt-0.5 text-sm text-slate-300">Materiał z klasy {gap.grade}</p>
-                  {gap.effects.length > 0 && <p className="mt-1 text-sm text-slate-300">Opierają się na tym też: {gap.effects.join(", ")}.</p>}
-                </div>
-              </li>
-            ))}
-          </ol>
-        )}
-        {known.length > 0 && <p className="mt-5 text-sm leading-relaxed text-slate-300"><b className="text-emerald-300">To już umiesz:</b> {known.join(", ")}.</p>}
-        <p className="mt-5 text-xs leading-relaxed text-slate-400">To szybki test, po jednym zadaniu na umiejętność, więc pojedyncza pomyłka też może tu trafić. Aplikacja sprawdzi to dokładniej.</p>
-      </Card>
-
-      <Card className="mt-6 text-center">
-        <h2 className="text-xl font-extrabold text-white">{gaps.length === 0 ? "Idź dalej w aplikacji" : "Nadrób to w aplikacji"}</h2>
-        <p className="mt-2 text-slate-300">Załóż konto, a DoMat zacznie od wyniku tego testu i dobierze do niego zadania.</p>
-        <a href={`${APP_URL}?test=${test.id}&poziom=${test.grade}`} className={`${buttonClass()} mt-5 w-full text-base sm:w-auto`}>Załóż konto i kontynuuj</a>
-        <p className="mt-3 text-xs text-slate-400">Wynik czeka na konto 2 dni, potem go usuwamy. Jeśli nie masz 16 lat, konto załóż za zgodą rodzica.</p>
-        <Button look="quiet" small className="mt-3" onClick={onRestart}>Zrób test jeszcze raz</Button>
-      </Card>
-    </>
+    <div className="domat-frame px-5 pb-7 pt-6 sm:px-8">
+      <div className="text-center">
+        <Donut size="mx-auto h-28 w-28" look={[0, 7]} />
+        <p className="mt-3 text-sm font-bold text-pink-300">
+          {gaps.length === 0
+            ? "Jedyna dziura, jaką widzę, to moja."
+            : `Mam ${gaps.length === 1 ? "ją" : "je"}! ${plural(gaps.length, "dziura", "dziury", "dziur")} do załatania.`}
+        </p>
+        <Title ref={heading} tabIndex={-1} className="mt-1 scroll-mt-60 text-3xl font-extrabold text-white focus:outline-none">
+          {gaps.length === 0 ? "Nie widać braków" : "Od tego zacznij"}
+        </Title>
+        <p className="mt-2 text-slate-300">{gradeName(test.grade)}, dobre odpowiedzi: {correct} z {test.total}</p>
+      </div>
+      {gaps.length === 0 ? (
+        <p className="mt-4 text-center text-slate-300">Podstawy, które sprawdził test, są w porządku. W aplikacji możesz przejść do trudniejszych zadań.</p>
+      ) : (
+        <ol className="mt-5 divide-y divide-white/10 overflow-hidden rounded-3xl bg-[#241C3F]">
+          {gaps.map((gap, index) => (
+            <li key={gap.name} className="flex gap-4 p-4">
+              <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-fuchsia-600 font-extrabold text-white">{index + 1}</span>
+              <div>
+                <p className="font-bold text-white first-letter:uppercase">{gap.name}</p>
+                <p className="mt-0.5 text-sm text-slate-300">Materiał z klasy {gap.grade}</p>
+                {gap.effects.length > 0 && <p className="mt-1 text-sm text-slate-300">Opierają się na tym też: {gap.effects.join(", ")}.</p>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+      {known.length > 0 && <p className="mt-5 text-sm leading-relaxed text-slate-300"><b className="text-emerald-300">To już umiesz:</b> {known.join(", ")}.</p>}
+      <a
+        href={`${APP_URL}?test=${test.id}&poziom=${test.grade}`}
+        className={`domat-button mt-6 flex items-center justify-center rounded-2xl px-5 py-4 text-lg font-extrabold text-white transition hover:opacity-90 ${FOCUS}`}
+      >
+        Załóż konto i kontynuuj
+      </a>
+      <p className="mt-3 text-center text-sm text-slate-300">DoMat zacznie od wyniku tego testu i dobierze do niego zadania.</p>
+      <p className="mt-4 text-xs leading-relaxed text-slate-400">
+        To szybki test, po jednym zadaniu na umiejętność, więc pojedyncza pomyłka też może tu trafić. Aplikacja sprawdzi to dokładniej.
+        Wynik czeka na konto 2 dni, potem go usuwamy. Jeśli nie masz 16 lat, konto załóż za zgodą rodzica.
+      </p>
+      <Button look="quiet" small className="mt-3 w-full" onClick={onRestart}>Zrób test jeszcze raz</Button>
+    </div>
   );
 }

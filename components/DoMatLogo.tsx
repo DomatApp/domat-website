@@ -4,11 +4,14 @@ import { SantaHat } from "./HolidayTheme";
 interface DoMatLogoProps {
   variant?: "full" | "icon";
   className?: string;
+  /** Przesunięcie źrenic w polu 200 na 200; najwyżej ok. 8. */
+  look?: [x: number, y: number];
 }
 
 export const DoMatLogo: React.FC<DoMatLogoProps> = ({
   variant = "full",
   className = "h-10 w-auto",
+  look = [0, 0],
 }) => {
   const DonutIcon = (
     <svg
@@ -76,9 +79,11 @@ export const DoMatLogo: React.FC<DoMatLogoProps> = ({
       </text>
 
       <circle cx="67" cy="66" r="17" fill="#FFFFFF" stroke="#1E293B" strokeWidth="1.5" />
-      <circle cx="67" cy="66" r="7.5" fill="#090D16" />
       <circle cx="133" cy="66" r="17" fill="#FFFFFF" stroke="#1E293B" strokeWidth="1.5" />
-      <circle cx="133" cy="66" r="7.5" fill="#090D16" />
+      <g fill="#090D16" className="transition-transform duration-300" style={{ transform: `translate(${look[0]}px, ${look[1]}px)` }}>
+        <circle cx="67" cy="66" r="7.5" />
+        <circle cx="133" cy="66" r="7.5" />
+      </g>
       <SantaHat />
     </svg>
   );

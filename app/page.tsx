@@ -1,11 +1,10 @@
-"use client";
-
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { DoMatLogo } from "@/components/DoMatLogo";
+import { GapTest } from "@/components/GapTest";
+import { API_URL } from "@/lib/school/session";
 
 interface TeamMember {
   name: string;
@@ -109,8 +108,6 @@ const FAQS = [
 ];
 
 export default function HomePage() {
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-
   return (
     <div className="relative min-h-screen overflow-x-hidden">
       {/* Tło z niebiesko-różowymi gradientami */}
@@ -124,11 +121,12 @@ export default function HomePage() {
 
       <main>
         {/* 1. HERO SECTION */}
-        <section className="relative pt-16 pb-20 sm:pt-24 sm:pb-28">
+        <section className="relative pt-10 pb-20 sm:pt-24 sm:pb-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-              <div className="lg:col-span-7 text-center lg:text-left">
-                <div className="inline-flex items-center gap-2 rounded-full border border-pink-500/30 bg-gradient-to-r from-blue-500/10 to-pink-500/10 px-4 py-1.5 text-xs font-semibold text-pink-300 mb-6">
+            {/* Na telefonie test stoi zaraz pod hasłem, a opis i przyciski pod testem. */}
+            <div className="grid grid-cols-1 gap-x-12 gap-y-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
+              <div className="text-center lg:text-left">
+                <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-pink-500/30 bg-gradient-to-r from-blue-500/10 to-pink-500/10 px-4 py-1.5 text-xs font-semibold text-pink-300 mb-6">
                   <span className="h-2 w-2 rounded-full bg-pink-400 animate-pulse" />
                   Inteligentna platforma do nauki i diagnozy matematyki
                 </div>
@@ -139,8 +137,14 @@ export default function HomePage() {
                     do każdego ucznia
                   </span>
                 </h1>
+              </div>
 
-                <p className="mt-6 text-lg leading-relaxed text-slate-300 max-w-2xl mx-auto lg:mx-0">
+              <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+                <GapTest apiUrl={API_URL} />
+              </div>
+
+              <div className="text-center lg:text-left">
+                <p className="text-lg leading-relaxed text-slate-300 max-w-2xl mx-auto lg:mx-0">
                   DoMat to aplikacja, która w kilkanaście minut odkrywa, czego
                   uczeń naprawdę nie rozumie, cofa się do brakujących podstaw i
                   prowadzi go krok po kroku przez zadania. Nauczycielom daje
@@ -149,13 +153,6 @@ export default function HomePage() {
                 </p>
 
                 <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center lg:justify-start gap-4">
-                  <Link
-                    href="/test"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-pink-500 px-8 py-4 text-base font-bold text-white shadow-xl shadow-blue-600/20 hover:scale-[1.02] transition"
-                  >
-                    Sprawdź swoje braki w 10 zadaniach
-                    <span>→</span>
-                  </Link>
                   <Link
                     href="https://app.do-mat.pl"
                     className="w-full sm:w-auto inline-flex items-center justify-center rounded-2xl border border-white/15 bg-white/5 px-7 py-4 text-base font-semibold text-slate-200 hover:bg-white/10 transition"
@@ -174,63 +171,6 @@ export default function HomePage() {
                   <span>✓ Zgodne z podstawą programową</span>
                   <span>✓ Dla uczniów, nauczycieli i szkół</span>
                   <span>✓ Przejrzyste raporty postępów</span>
-                </div>
-              </div>
-
-              {/* Karta podglądu korzyści */}
-              <div className="lg:col-span-5">
-                <div className="relative rounded-3xl border border-white/15 bg-gradient-to-b from-slate-900/90 to-slate-950/90 p-6 shadow-2xl backdrop-blur-xl">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                    <div className="flex items-center gap-3">
-                      <DoMatLogo variant="icon" className="h-9 w-9" />
-                      <div>
-                        <p className="text-sm font-bold text-white">
-                          Indywidualna Ścieżka Ucznia
-                        </p>
-                        <p className="text-xs text-slate-400">
-                          Diagnoza i wsparcie krok po kroku
-                        </p>
-                      </div>
-                    </div>
-                    <span className="rounded-full bg-blue-500/15 px-3 py-1 text-xs font-semibold text-blue-300">
-                      Podgląd
-                    </span>
-                  </div>
-
-                  <div className="mt-5 space-y-4">
-                    <div className="rounded-2xl border border-pink-500/30 bg-pink-500/10 p-4">
-                      <p className="text-xs font-semibold text-pink-300">
-                        CO ZAUWAŻA APLIKACJA?
-                      </p>
-                      <p className="mt-1 text-sm font-bold text-white">
-                        „Trudność z równaniami wynika z zaległości w działaniach na
-                        ułamkach”
-                      </p>
-                      <p className="mt-1.5 text-xs text-slate-300">
-                        Zamiast frustracji przy trudnych zadaniach, uczeń dostaje
-                        krótką powtórkę podstaw i od razu wraca na właściwy tor.
-                      </p>
-                    </div>
-
-                    <div className="space-y-2.5">
-                      <div className="flex justify-between text-xs">
-                        <span className="text-slate-300">Opanowanie działu</span>
-                        <span className="font-bold text-blue-400">84%</span>
-                      </div>
-                      <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
-                        <div className="h-full w-[84%] rounded-full bg-gradient-to-r from-blue-500 to-pink-500" />
-                      </div>
-                    </div>
-
-                    <div className="pt-2">
-                      <Link
-                        href="https://app.do-mat.pl/"
-                        className="block w-full rounded-xl bg-white/10 py-2.5 text-center text-xs font-bold text-white hover:bg-white/15 transition"
-                      >
-                        Zaloguj się do panelu →
-                      </Link>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -474,31 +414,21 @@ export default function HomePage() {
             </div>
 
             <div className="space-y-4">
-              {FAQS.map((item, idx) => {
-                const isOpen = openFaq === idx;
-                return (
-                  <div
-                    key={idx}
-                    className="rounded-2xl border border-white/10 bg-slate-900/60 overflow-hidden"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      className="flex w-full items-center justify-between px-6 py-5 text-left font-bold text-white hover:bg-white/[0.02] transition"
-                    >
-                      <span>{item.q}</span>
-                      <span className="ml-4 text-xl text-pink-400">
-                        {isOpen ? "−" : "+"}
-                      </span>
-                    </button>
-                    {isOpen && (
-                      <div className="border-t border-white/10 px-6 py-4 text-sm leading-relaxed text-slate-300">
-                        {item.a}
-                      </div>
-                    )}
+              {FAQS.map((item, idx) => (
+                <details
+                  key={item.q}
+                  open={idx === 0}
+                  className="group rounded-2xl border border-white/10 bg-slate-900/60 overflow-hidden"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between px-6 py-5 text-left font-bold text-white hover:bg-white/[0.02] transition [&::-webkit-details-marker]:hidden">
+                    <span>{item.q}</span>
+                    <span aria-hidden="true" className="ml-4 text-xl text-pink-400 before:content-['+'] group-open:before:content-['−']" />
+                  </summary>
+                  <div className="border-t border-white/10 px-6 py-4 text-sm leading-relaxed text-slate-300">
+                    {item.a}
                   </div>
-                );
-              })}
+                </details>
+              ))}
             </div>
           </div>
         </section>

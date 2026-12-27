@@ -23,7 +23,7 @@ export default function TestPage() {
       </div>
       <Navbar />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-12 sm:px-6">
-        <GapTest apiUrl={API_URL} />
+        <GapTest apiUrl={API_URL} titleTag="h1" />
       </main>
       <Footer />
     </div>

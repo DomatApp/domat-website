@@ -6,6 +6,35 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Ramka i przycisk w kolorach aplikacji (ThemeController.brandGradient w repo DoMat). */
+:root {
+  --domat-gradient: linear-gradient(90deg, #ff2a85, #d946ef 35%, #6366f1 70%, #00d2ff);
+}
+
+.domat-frame {
+  border: 6px solid transparent;
+  border-radius: 2.25rem;
+  background:
+    linear-gradient(#0e1120, #0e1120) padding-box,
+    var(--domat-gradient) border-box;
+}
+
+.domat-button {
+  background: var(--domat-gradient);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .domat-bob {
+    animation: domat-bob 3s ease-in-out infinite;
+  }
+}
+
+@keyframes domat-bob {
+  50% {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+}
+
 /* Śnieg z motywu świątecznego (components/HolidayTheme.tsx). */
 .holiday-flake {
   position: absolute;
