@@ -52,8 +52,8 @@ function SchoolFooter() {
     <footer className="border-t border-white/10 bg-[#080D19] py-6">
       <div className="mx-auto max-w-7xl px-4 text-xs leading-relaxed text-slate-400 sm:px-6 lg:px-8">
         <p>
-          <strong className="text-slate-300">Dane uczniów:</strong> zapisujemy tylko alias, PIN w postaci skrótu (hash) i wyniki
-          zadań. O danych uczniów decyduje szkoła, a DoMat przetwarza je na jej zlecenie. Dane klasy usuwamy po 12
+          <strong className="text-slate-300">Dane uczniów:</strong> zapisujemy alias, PIN w postaci skrótu (hash) i przebieg nauki,
+          bez imion i e-maili. O danych uczniów decyduje szkoła, a DoMat przetwarza je na jej zlecenie. Dane klasy usuwamy po 12
           miesiącach od przeniesienia jej do archiwum albo od razu, gdy usunie ją nauczyciel.{" "}
           <Link href="/polityka-prywatnosci#szkoly" className="underline hover:text-white">Więcej o prywatności</Link>
         </p>

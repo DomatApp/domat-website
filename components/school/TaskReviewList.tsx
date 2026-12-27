@@ -2,7 +2,7 @@ import React from "react";
 import type { TaskReview } from "@/lib/school/types";
 import { MathText } from "./MathText";
 
-/** Zadania po podejściu: odpowiedź, wynik i rozwiązanie. Widzi je uczeń w podsumowaniu i nauczyciel. */
+/** Zadania po podejściu: odpowiedź, wynik i rozwiązanie. Widzi je nauczyciel. */
 export function TaskReviewList({ tasks }: { tasks: TaskReview[] }) {
   return (
     <ol className="space-y-3">
@@ -15,6 +15,7 @@ export function TaskReviewList({ tasks }: { tasks: TaskReview[] }) {
             {task.given === null ? "bez odpowiedzi" : <>odpowiedź: <MathText>{task.given}</MathText></>}
             {!task.correct && <> · poprawnie: <b className="text-white"><MathText>{task.answerText}</MathText></b></>}
           </p>
+          {task.hasDrawing && <p className="mt-2 text-xs text-slate-400">Zadanie miało rysunek, który uczeń widział w aplikacji.</p>}
           {!task.correct && task.explanation && (
             <p className="mt-2 border-l-2 border-white/15 pl-3 text-slate-400"><MathText>{task.explanation}</MathText></p>
           )}
