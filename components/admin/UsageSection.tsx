@@ -22,10 +22,10 @@ const PLACE_COLUMNS = ["Uczniowie", "Rozpoczęte", "Ukończone", "Odpowiedzi", "
 
 /** Wiersze tabeli miejsc, w kolejności `PLACE_COLUMNS`. */
 function places(data: Usage): [string, ...(number | null)[]][] {
-  const row = (label: string, learners: number | null, work: PlaceWork): [string, ...(number | null)[]] => [
-    label, learners, work.started, work.finished, work.answered,
-    work.correct === null || !work.answered ? null : Math.round((100 * work.correct) / work.answered),
-    work.minutes === null || !learners ? null : Math.round(work.minutes / learners),
+  const row = (label: string, learners: number | null, work?: PlaceWork): [string, ...(number | null)[]] => [
+    label, learners, work?.started ?? null, work?.finished ?? null, work?.answered ?? null,
+    !work || work.correct === null || !work.answered ? null : Math.round((100 * work.correct) / work.answered),
+    !work || work.minutes === null || !learners ? null : Math.round(work.minutes / learners),
   ];
   return [
     row("Nauka", data.learning.app + data.learning.school, data.learningWork),
