@@ -221,7 +221,7 @@ function Result({
       {known.length > 0 && <p className="mt-5 text-sm leading-relaxed text-slate-300"><b className="text-emerald-300">To już umiesz:</b> {known.join(", ")}.</p>}
       <a
         href={`${APP_URL}?test=${test.id}&poziom=${test.grade}`}
-        className={`domat-button mt-6 flex items-center justify-center rounded-2xl px-5 py-4 text-center text-lg font-extrabold text-white transition hover:opacity-90 ${FOCUS}`}
+        className={`domat-button domat-pulse mt-6 flex items-center justify-center rounded-2xl px-5 py-4 text-center text-lg font-extrabold text-white transition hover:opacity-90 ${FOCUS}`}
       >
         Załóż konto i kontynuuj
       </a>
