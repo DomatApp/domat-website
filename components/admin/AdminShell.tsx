@@ -11,6 +11,7 @@ import { useRoles } from "./Roles";
 const TABS: [href: string, label: string, role?: Role][] = [
   ["/admin", "Statystyki"],
   ["/admin/schools", "Szkoły"],
+  ["/admin/pass", "Karnet i Arena", "SuperAdmin"],
   ["/admin/admins", "Administratorzy", "SuperAdmin"],
   // Nauczyciel z rolą admina loguje się prosto tutaj, więc stąd przechodzi do swoich klas.
   ["/szkola/panel", "Moje klasy", "Teacher"],
