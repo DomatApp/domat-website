@@ -6,10 +6,10 @@ import { FOCUS } from "./buttonClass";
 import { MathText } from "./MathText";
 import { Button } from "./ui";
 
-/** Odpowiedź na zadanie: kafelki do wyboru albo pole na liczbę. Po odpowiedzi pokazuje, co było dobrze. */
+/** Odpowiedź na zadanie: kafelki do wyboru albo pole na liczbę. */
 export function TaskAnswer({
-  task, disabled, chosen, correctId, onAnswer,
-}: { task: TaskView; disabled: boolean; chosen?: string | null; correctId?: string; onAnswer: (value: string) => void }) {
+  task, disabled, chosen, onAnswer,
+}: { task: TaskView; disabled: boolean; chosen?: string | null; onAnswer: (value: string) => void }) {
   const [value, setValue] = useState("");
 
   if (task.options.length === 0) {
@@ -35,21 +35,13 @@ export function TaskAnswer({
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {task.options.map((option, index) => {
-        const isCorrect = correctId === option.id;
         const isChosen = chosen === option.id;
-        const look = isCorrect
-          ? "border-emerald-400 bg-emerald-500/20"
-          : isChosen
-            ? correctId ? "border-rose-400 bg-rose-500/20" : "border-pink-400 bg-pink-500/20"
-            : "border-white/15 bg-white/5";
         return (
           <button
             key={option.id} type="button" disabled={disabled} aria-pressed={isChosen} onClick={() => onAnswer(option.id)}
-            className={`flex items-center gap-4 rounded-2xl border-2 px-5 py-4 text-left text-lg font-bold text-white transition enabled:hover:border-pink-400/60 enabled:hover:bg-white/10 ${look} ${FOCUS}`}
+            className={`flex items-center gap-4 rounded-2xl border-2 px-5 py-4 text-left text-lg font-bold text-white transition enabled:hover:border-pink-400/60 enabled:hover:bg-white/10 ${isChosen ? "border-pink-400 bg-pink-500/20" : "border-white/15 bg-white/5"} ${FOCUS}`}
           >
-            <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-sm text-slate-300">
-              {isCorrect ? "✓" : isChosen && correctId ? "✗" : "ABCDEFGH"[index]}
-            </span>
+            <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 text-sm text-slate-300">{"ABCDEFGH"[index]}</span>
             <MathText>{option.text}</MathText>
           </button>
         );

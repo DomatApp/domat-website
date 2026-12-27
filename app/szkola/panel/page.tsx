@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Shell } from "@/components/school/Shell";
 import { Button, Card, Field, Loading, Modal, Notice, Pill, Select } from "@/components/school/ui";
 import { api, useAction, useApi } from "@/lib/school/api";
+import { GRADES, gradeName } from "@/lib/school/curriculum";
 import { formatDate, students, tasks } from "@/lib/school/format";
 import type { ClassRow, TeacherHome } from "@/lib/school/types";
 
@@ -82,7 +83,7 @@ function NewClass({ schools, onClose }: { schools: TeacherHome["schools"]; onClo
   const router = useRouter();
   const { busy, error, run } = useAction();
   const [name, setName] = useState("");
-  const [grade, setGrade] = useState("4");
+  const [grade, setGrade] = useState(String(GRADES[0]));
   const [schoolId, setSchoolId] = useState(schools[0].id);
   return (
     <Modal title="Nowa klasa" onClose={onClose}>
@@ -98,7 +99,7 @@ function NewClass({ schools, onClose }: { schools: TeacherHome["schools"]; onClo
       >
         <Field label="Nazwa klasy" placeholder="np. 5a" maxLength={80} required autoFocus value={name} onChange={(e) => setName(e.target.value)} />
         <Select label="Poziom zadań" value={grade} onChange={(e) => setGrade(e.target.value)}>
-          {[4, 5, 6, 7, 8].map((value) => <option key={value} value={value}>Klasa {value}</option>)}
+          {GRADES.map((value) => <option key={value} value={value}>{gradeName(value)}</option>)}
         </Select>
         {schools.length > 1 && (
           <Select label="Szkoła" value={schoolId} onChange={(e) => setSchoolId(e.target.value)}>
