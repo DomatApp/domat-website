@@ -6,8 +6,8 @@ import { GradeBars } from "@/components/admin/GradeBars";
 import { Button, Card, Loading, Notice } from "@/components/school/ui";
 import type { useApi } from "@/lib/school/api";
 import { downloadCsv } from "@/lib/school/csv";
-import { plural, students } from "@/lib/school/format";
-import type { PeopleCount, Usage, UsageRange } from "@/lib/school/types";
+import { formatDuration } from "@/lib/school/format";
+import type { PeopleCount, PlaceWork, Usage, UsageRange } from "@/lib/school/types";
 
 const RANGES: [UsageRange, string][] = [
   ["HalfHour", "30 minut"],
@@ -17,6 +17,26 @@ const RANGES: [UsageRange, string][] = [
   ["Quarter", "3 miesiące"],
   ["HalfYear", "6 miesięcy"],
 ];
+
+const PLACE_COLUMNS = ["Uczniowie", "Rozpoczęte", "Ukończone", "Odpowiedzi", "Dobre", "Minuty na ucznia"];
+
+/** Wiersze tabeli miejsc, w kolejności `PLACE_COLUMNS`. */
+function places(data: Usage): [string, ...(number | null)[]][] {
+  const row = (label: string, learners: number | null, work: PlaceWork): [string, ...(number | null)[]] => [
+    label, learners, work.started, work.finished, work.answered,
+    work.correct === null || !work.answered ? null : Math.round((100 * work.correct) / work.answered),
+    work.minutes === null || !learners ? null : Math.round(work.minutes / learners),
+  ];
+  return [
+    row("Nauka", data.learning.app + data.learning.school, data.learningWork),
+    row("Egzamin ósmoklasisty", data.exam.app + data.exam.school, data.examWork),
+    row("Prace od nauczyciela", data.assignments, data.assignmentWork),
+    row("Tabliczka i rachunki", null, data.drillWork),
+    ["Arena (walki)", null, null, data.battles, null, null, null],
+  ];
+}
+
+const average = (seconds: number, count: number) => (count ? formatDuration(Math.round(seconds / count)) : "–");
 
 const number = (value: number) => value.toLocaleString("pl-PL");
 
@@ -53,11 +73,14 @@ function exportUsage(data: Usage, range: string) {
     ["", "Razem", "Z aplikacji", "Ze szkół"],
     people("Zalogowali się", data.loggedIn),
     people("Korzystali z aplikacji", data.used),
-    people("Nauka", data.learning),
-    people("Egzamin ósmoklasisty", data.exam),
-    ["Zadania od nauczyciela", data.assignments],
-    ["Tabliczka i rachunki (ćwiczenia)", data.drills],
-    ["Arena (walki)", data.battles],
+    ...(data.time ? [
+      ["Średni czas w aplikacji na osobę (s)", data.time.users ? Math.round(data.time.seconds / data.time.users) : ""],
+      ["Średni czas na jedno otwarcie (s)", data.time.sessions ? Math.round(data.time.seconds / data.time.sessions) : ""],
+      ["Czas mierzony od", new Date(data.time.since).toLocaleString("pl-PL")],
+    ] : []),
+    [],
+    ["Miejsce", ...PLACE_COLUMNS.map((column) => (column === "Dobre" ? "Dobre (%)" : column))],
+    ...places(data).map((row) => row.map((cell) => cell ?? "")),
     [],
     ["Klasa", "Korzystali"],
     ...data.grades.map((item) => [item.grade, item.learners]),
@@ -79,43 +102,55 @@ function People({ label, count, children }: { label: string; count: PeopleCount;
 }
 
 function Numbers({ data }: { data: Usage }) {
-  const places = [
-    ["Nauka", students(data.learning.app + data.learning.school)],
-    ["Egzamin ósmoklasisty", students(data.exam.app + data.exam.school)],
-    ["Zadania od nauczyciela", students(data.assignments)],
-    ["Tabliczka i rachunki", plural(data.drills, "ćwiczenie", "ćwiczenia", "ćwiczeń")],
-    ["Arena", plural(data.battles, "walka", "walki", "walk")],
-  ];
   return (
     <>
-      <div className="mt-6 grid gap-6 sm:grid-cols-2">
+      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <People label="Zalogowali się" count={data.loggedIn}>Według daty ostatniego logowania na koncie.</People>
         <People label="Korzystali z aplikacji" count={data.used}>
           Także ci, których aplikacja pamięta i nie muszą się logować.
         </People>
+        <div>
+          <h3 className="text-sm font-semibold text-slate-300">Średni czas w aplikacji na osobę</h3>
+          <p className="mt-1 text-4xl font-extrabold text-white">{data.time ? average(data.time.seconds, data.time.users) : "–"}</p>
+          {data.time && <p className="mt-2 text-xs text-slate-300">{average(data.time.seconds, data.time.sessions)} na jedno otwarcie aplikacji</p>}
+          <p className="mt-1 text-xs leading-relaxed text-slate-400">
+            {data.time ? `Liczony od ${new Date(data.time.since).toLocaleString("pl-PL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}.` : "Pomiar dopiero rusza."}
+          </p>
+        </div>
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-2">
-        <section>
-          <h3 className="text-sm font-bold text-white">Miejsca w aplikacji</h3>
-          <dl className="mt-3 divide-y divide-white/5 text-sm">
-            {places.map(([label, count]) => (
-              <div key={label} className="flex justify-between gap-4 py-2">
-                <dt className="text-slate-300">{label}</dt>
-                <dd className="font-bold tabular-nums text-white">{count}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-3 text-xs leading-relaxed text-slate-400">
-            Ćwiczenia i walki zapisujemy bez konta ucznia, więc widać ich liczbę, a nie liczbę osób. W walce dwóch uczniów każdy liczy się
-            osobno. Walki liczymy od 28 grudnia 2026.
-          </p>
-        </section>
-        <section>
-          <h3 className="text-sm font-bold text-white">Klasy tych, którzy korzystali</h3>
-          {data.grades.length ? <GradeBars grades={data.grades} /> : <p className="mt-3 text-sm text-slate-400">Nikt nie korzystał w tym okresie.</p>}
-        </section>
-      </div>
+      <section className="mt-8">
+        <h3 className="text-sm font-bold text-white">Miejsca w aplikacji i co tam robią</h3>
+        <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Miejsca w aplikacji">
+          <table className="w-full min-w-[640px] text-right text-sm tabular-nums text-slate-300">
+            <thead className="border-b border-white/15 text-xs text-slate-400">
+              <tr>
+                <th className="p-2 text-left">Miejsce</th>
+                {PLACE_COLUMNS.map((column) => <th key={column} className="p-2">{column}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {places(data).map(([label, ...cells]) => (
+                <tr key={label} className="border-b border-white/5">
+                  <th scope="row" className="p-2 text-left font-normal">{label}</th>
+                  {cells.map((cell, index) => (
+                    <td key={PLACE_COLUMNS[index]} className="p-2">{cell === null ? "–" : `${number(cell)}${index === 4 ? "%" : ""}`}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs leading-relaxed text-slate-400">
+          Rozpoczęte to otwarte zadania i ćwiczenia, zestawy egzaminu, prace od nauczyciela. Ćwiczenia i walki zapisujemy bez konta ucznia,
+          więc nie wiadomo, ilu to uczniów. W walce dwóch uczniów każdy liczy się osobno. Walki liczymy od 28 grudnia 2026.
+        </p>
+      </section>
+
+      <section className="mt-8">
+        <h3 className="text-sm font-bold text-white">Klasy tych, którzy korzystali</h3>
+        {data.grades.length ? <GradeBars grades={data.grades} /> : <p className="mt-3 text-sm text-slate-400">Nikt nie korzystał w tym okresie.</p>}
+      </section>
 
       <section className="mt-8">
         <h3 className="text-sm font-bold text-white">Działy w nauce</h3>
