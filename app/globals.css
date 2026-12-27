@@ -27,6 +27,26 @@ html {
   .domat-bob {
     animation: domat-bob 3s ease-in-out infinite;
   }
+
+  .domat-grow {
+    animation: domat-grow 0.9s ease-out;
+  }
+
+  .domat-draw {
+    animation: domat-draw 0.9s ease-out;
+  }
+}
+
+@keyframes domat-grow {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes domat-draw {
+  from {
+    stroke-dasharray: 0 100;
+  }
 }
 
 @keyframes domat-bob {

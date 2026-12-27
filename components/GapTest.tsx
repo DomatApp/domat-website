@@ -23,7 +23,13 @@ interface TestState {
   number: number;
   total: number;
   task: TaskView | null;
-  result: { correct: number; gaps: Gap[]; known: string[] } | null;
+  result: {
+    correct: number;
+    /** Dziedziny matematyki, z których były zadania. */
+    areas: { name: string; correct: number; total: number }[];
+    gaps: Gap[];
+    known: string[];
+  } | null;
 }
 
 const APP_URL = "https://app.do-mat.pl/";
@@ -141,44 +147,81 @@ function Donut({ size, look }: { size: string; look: [number, number] }) {
   return <div aria-hidden="true" className={`domat-bob ${size}`}><DoMatLogo variant="icon" className="h-full w-full" look={look} /></div>;
 }
 
+/** Kółko wokół pączka: jaka część odpowiedzi była dobra. */
+function Ring({ value }: { value: number }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 100 100" className="h-full w-full -rotate-90" fill="none" strokeWidth="7">
+      <defs>
+        <linearGradient id="gap-test-ring" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ff2a85" /><stop offset=".35" stopColor="#d946ef" /><stop offset=".7" stopColor="#6366f1" /><stop offset="1" stopColor="#00d2ff" />
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="46" stroke="#fff" strokeOpacity=".15" />
+      {value > 0 && <circle cx="50" cy="50" r="46" stroke="url(#gap-test-ring)" strokeLinecap="round" pathLength="100" strokeDasharray={`${value * 100} 100`} className="domat-draw" />}
+    </svg>
+  );
+}
+
 function Result({
   test, heading, titleTag: Title, onRestart,
 }: { test: TestState; heading: React.RefObject<HTMLHeadingElement>; titleTag: "h1" | "h2"; onRestart: () => void }) {
-  const { correct, gaps, known } = test.result!;
+  const { correct, areas, gaps, known } = test.result!;
   return (
     <div className="domat-frame px-5 pb-7 pt-6 sm:px-8">
       <div className="text-center">
-        <Donut size="mx-auto h-28 w-28" look={[0, 7]} />
-        <p className="mt-3 text-sm font-bold text-pink-300">
+        <div className="relative mx-auto h-44 w-44">
+          <Ring value={correct / test.total} />
+          <Donut size="absolute inset-9" look={[0, 7]} />
+        </div>
+        <p className="mt-3 text-2xl font-extrabold text-white">{correct} z {test.total}</p>
+        <p className="text-sm text-slate-300">dobrych odpowiedzi, {gradeName(test.grade).toLowerCase()}</p>
+        <Title ref={heading} tabIndex={-1} className="mt-5 scroll-mt-80 text-3xl font-extrabold text-white focus:outline-none">
+          Twoja diagnoza
+        </Title>
+        <p className="mt-1 text-sm font-bold text-pink-300">
           {gaps.length === 0
             ? "Jedyna dziura, jaką widzę, to moja."
             : `Mam ${gaps.length === 1 ? "ją" : "je"}! ${plural(gaps.length, "dziura", "dziury", "dziur")} do załatania.`}
         </p>
-        <Title ref={heading} tabIndex={-1} className="mt-1 scroll-mt-60 text-3xl font-extrabold text-white focus:outline-none">
-          {gaps.length === 0 ? "Nie widać braków" : "Od tego zacznij"}
-        </Title>
-        <p className="mt-2 text-slate-300">{gradeName(test.grade)}, dobre odpowiedzi: {correct} z {test.total}</p>
       </div>
+
+      <ul className="mt-5 space-y-4 rounded-3xl bg-[#1A2036] p-5">
+        {areas.map((area) => (
+          <li key={area.name}>
+            <div className="flex items-baseline justify-between gap-3 font-bold text-white">
+              <span>{area.name}</span>
+              <span className="shrink-0 text-sm text-slate-300">{area.correct} z {area.total}</span>
+            </div>
+            <div aria-hidden="true" className="mt-2 h-3 overflow-hidden rounded-full bg-white/15">
+              <div className="domat-button domat-grow h-full rounded-full" style={{ width: `${(area.correct / area.total) * 100}%` }} />
+            </div>
+          </li>
+        ))}
+      </ul>
+
       {gaps.length === 0 ? (
         <p className="mt-4 text-center text-slate-300">Podstawy, które sprawdził test, są w porządku. W aplikacji możesz przejść do trudniejszych zadań.</p>
       ) : (
-        <ol className="mt-5 divide-y divide-white/10 overflow-hidden rounded-3xl bg-[#241C3F]">
-          {gaps.map((gap, index) => (
-            <li key={gap.name} className="flex gap-4 p-4">
-              <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-fuchsia-600 font-extrabold text-white">{index + 1}</span>
-              <div>
-                <p className="font-bold text-white first-letter:uppercase">{gap.name}</p>
-                <p className="mt-0.5 text-sm text-slate-300">Materiał z klasy {gap.grade}</p>
-                {gap.effects.length > 0 && <p className="mt-1 text-sm text-slate-300">Opierają się na tym też: {gap.effects.join(", ")}.</p>}
-              </div>
-            </li>
-          ))}
-        </ol>
+        <>
+          <p className="mt-7 text-center text-xl font-extrabold text-white">Od tego zacznij</p>
+          <ol className="mt-3 divide-y divide-white/10 overflow-hidden rounded-3xl bg-[#241C3F]">
+            {gaps.map((gap, index) => (
+              <li key={gap.name} className="flex gap-4 p-4">
+                <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-fuchsia-600 font-extrabold text-white">{index + 1}</span>
+                <div>
+                  <p className="font-bold text-white first-letter:uppercase">{gap.name}</p>
+                  <p className="mt-0.5 text-sm text-slate-300">Materiał z klasy {gap.grade}</p>
+                  {gap.effects.length > 0 && <p className="mt-1 text-sm text-slate-300">Opierają się na tym też: {gap.effects.join(", ")}.</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </>
       )}
       {known.length > 0 && <p className="mt-5 text-sm leading-relaxed text-slate-300"><b className="text-emerald-300">To już umiesz:</b> {known.join(", ")}.</p>}
       <a
         href={`${APP_URL}?test=${test.id}&poziom=${test.grade}`}
-        className={`domat-button mt-6 flex items-center justify-center rounded-2xl px-5 py-4 text-lg font-extrabold text-white transition hover:opacity-90 ${FOCUS}`}
+        className={`domat-button mt-6 flex items-center justify-center rounded-2xl px-5 py-4 text-center text-lg font-extrabold text-white transition hover:opacity-90 ${FOCUS}`}
       >
         Załóż konto i kontynuuj
       </a>
