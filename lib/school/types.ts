@@ -236,6 +236,15 @@ export interface PeopleCount {
   school: number;
 }
 
+/** Co uczniowie robią w jednym miejscu. `null`, gdy zapisy tego nie mówią. */
+export interface PlaceWork {
+  started: number;
+  finished: number;
+  answered: number;
+  correct: number | null;
+  minutes: number | null;
+}
+
 export interface Usage {
   since: string;
   loggedIn: PeopleCount;
@@ -249,6 +258,12 @@ export interface Usage {
   grades: { grade: number; learners: number }[];
   /** Bez nazwy, gdy model nie zna działu albo nie odpowiedział. */
   departments: { id: string; grade: number | null; name: string | null; learners: number; answered: number; correct: number }[];
+  learningWork: PlaceWork;
+  examWork: PlaceWork;
+  assignmentWork: PlaceWork;
+  drillWork: PlaceWork;
+  /** Czas w aplikacji od `since`, czyli najwcześniej od początku pomiaru. */
+  time: { since: string; seconds: number; users: number; sessions: number } | null;
 }
 
 export type PeriodLength = "Week" | "Month";
@@ -270,8 +285,10 @@ export interface PeriodStats {
   stayed: number;
   back: number;
   sessions: number;
+  minutesInApp: number;
   answered: number;
   correct: number;
+  /** Nad zadaniami. */
   minutes: number;
   learning: FeatureUse;
   exam: FeatureUse;

@@ -36,6 +36,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
     rows: [
       { label: "Odpowiedzi", value: (period) => period.answered },
       { label: "Dobre odpowiedzi", value: (period) => percent(period.correct, period.answered), unit: "%" },
+      { label: "Minuty w aplikacji na jedno otwarcie", value: (period) => (period.sessions ? Math.round(period.minutesInApp / period.sessions) : null) },
       { label: "Minuty nad zadaniami na ucznia", value: (period) => (period.learners ? Math.round(period.minutes / period.learners) : null) },
     ],
   },
