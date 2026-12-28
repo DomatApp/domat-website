@@ -103,6 +103,52 @@ export interface GradeProgress {
   departments: { id: string; name: string; progress: number | null; topics: { name: string; progress: number | null }[] }[];
 }
 
+/** Przypuszczenie algorytmu, jaką część typowych zadań uczeń rozwiązałby teraz sam, od 0 do 1. `null`: za mało odpowiedzi. */
+type Level = number | null;
+
+/** Statystyki klasy z modelu nauki. Średnie obejmują uczniów (`learners`), którzy rozwiązali choć jedno zadanie. */
+export interface ClassProgress {
+  learners: number;
+  level: Level;
+  departments: {
+    id: string;
+    name: string;
+    progress: number | null;
+    topics: { name: string; progress: number | null; prediction: { share: number; learners: number } | null }[];
+    /** Najwyżej 8 tygodni, od najstarszego do bieżącego. */
+    history: { week: string; progress: number; answered: number; correct: number }[];
+  }[];
+  gaps: { name: string; topic: string; grade: number; learners: number }[];
+  mistakes: { id: string; name: string; tip: string; count: number; learners: number; topic: string | null }[];
+  /** Z ostatnich 30 dni. `learned` to te z `gained`, w których wcześniej były błędy. */
+  growth: { gained: number; learned: number; learners: number };
+  mastered: { name: string; topic: string; learners: number }[];
+  students: {
+    student_id: string;
+    level: Level;
+    topics: { name: string; department: string; progress: number; prediction: Level }[];
+  }[];
+}
+
+export interface ClassWork {
+  answered: number;
+  correct: number;
+  points: number;
+  activeStudents: number;
+  week: { date: string; answered: number; correct: number }[];
+  students: { id: string; answered: number; correct: number }[];
+  /** `null`, gdy model nauki nie odpowiedział. */
+  progress: ClassProgress | null;
+}
+
+export interface ClassStats {
+  students: number;
+  all: ClassWork;
+  /** Bez zadań od nauczyciela. */
+  own: ClassWork;
+  arena: { players: number; level: number; maxLevel: number; wins: number; losses: number } | null;
+}
+
 export interface StudentDetails {
   student: StudentRow;
   attempts: {
