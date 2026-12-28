@@ -52,11 +52,13 @@ export interface Character {
   energyPerAttack: number;
   shield: number;
   ultraIds: string[];
+  /** Mają ją wszyscy, choć nie jest pierwsza. Starszy serwer tego nie przysyła. */
+  isForEveryone?: boolean;
 }
 
 export interface GameContent {
   attacks: Attack[];
-  /** Pierwszą mają wszyscy, pozostałe trzeba zdobyć w karnecie. */
+  /** Pierwszą i te z `isForEveryone` mają wszyscy, pozostałe trzeba zdobyć w karnecie. */
   characters: Character[];
   seasons: Season[];
   /** Które dodatki z kodu serwera już tu trafiły. Odsyłane bez zmian. */
