@@ -100,7 +100,31 @@ export interface TaskReview {
 
 /** Postęp z modelu nauki. `null`: w temacie nie ma jeszcze zadań do oceny. */
 export interface GradeProgress {
-  departments: { id: string; name: string; progress: number | null; topics: { name: string; progress: number | null }[] }[];
+  grade: number;
+  departments: DepartmentProgress<{ state?: TopicState | null; answers?: number }>[];
+  gaps: { name: string; topic: string; department: string; grade: number }[];
+  /** Z ostatnich `days` dni; `learned` to te z `gained`, w których wcześniej były błędy. */
+  growth?: { days: number; gained: number; learned: number };
+}
+
+/** Opanowany, słaby, pomiędzy albo za mało odpowiedzi. Starszy model go nie podaje. */
+export type TopicState = "STRONG" | "WEAK" | "LEARNING" | "UNKNOWN";
+
+/** `progress` to ile działu było opanowane na koniec tygodnia. */
+export interface WeekProgress {
+  week: string;
+  progress: number;
+  answered: number;
+  correct: number;
+}
+
+export interface DepartmentProgress<Topic = unknown> {
+  id: string;
+  name: string;
+  progress: number | null;
+  topics: ({ name: string; progress: number | null } & Topic)[];
+  /** Najwyżej 8 tygodni, od najstarszego do bieżącego. */
+  history?: WeekProgress[];
 }
 
 /** Przypuszczenie algorytmu, jaką część typowych zadań uczeń rozwiązałby teraz sam, od 0 do 1. `null`: za mało odpowiedzi. */
@@ -110,14 +134,11 @@ type Level = number | null;
 export interface ClassProgress {
   learners: number;
   level: Level;
-  departments: {
-    id: string;
-    name: string;
-    progress: number | null;
-    topics: { name: string; progress: number | null; prediction: { share: number; learners: number } | null }[];
-    /** Najwyżej 8 tygodni, od najstarszego do bieżącego. */
-    history: { week: string; progress: number; answered: number; correct: number }[];
-  }[];
+  departments: DepartmentProgress<{
+    prediction: { share: number; learners: number } | null;
+    /** Ilu z `learners` jest w każdym stanie. */
+    states?: Partial<Record<TopicState, number>>;
+  }>[];
   gaps: { name: string; topic: string; grade: number; learners: number }[];
   mistakes: { id: string; name: string; tip: string; count: number; learners: number; topic: string | null }[];
   /** Z ostatnich 30 dni. `learned` to te z `gained`, w których wcześniej były błędy. */
@@ -126,6 +147,8 @@ export interface ClassProgress {
   students: {
     student_id: string;
     level: Level;
+    /** Umiejętności opanowane w 30 dni. */
+    gained?: number;
     topics: { name: string; department: string; progress: number; prediction: Level }[];
   }[];
 }

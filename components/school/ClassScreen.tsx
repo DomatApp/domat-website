@@ -116,9 +116,9 @@ export function ClassScreen({ id }: { id: string }) {
         )}
       </section>
 
-      <ClassStatsSection data={stats.data} error={stats.error} retry={stats.reload} />
+      <ClassStatsSection data={stats.data} grade={data.grade} error={stats.error} retry={stats.reload} />
 
-      <StudentsTable data={data} own={stats.data?.own} change={change} onNewPin={(card) => setCards([card])} />
+      <StudentsTable data={data} stats={stats.data} change={change} onNewPin={(card) => setCards([card])} />
 
       <section className="mt-12 flex flex-wrap gap-3 border-t border-white/10 pt-6">
         {!data.archivedAt && <Button small look="quiet" onClick={() => setDialog("archive")}>Przenieś klasę do archiwum</Button>}
