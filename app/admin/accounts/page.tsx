@@ -75,7 +75,7 @@ function Account({ account, onChange, onDeleted }: {
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="break-all text-xl font-extrabold text-white">{account.email}</h2>
           {ban && <Pill tone="error">{ban.until ? `ban do ${formatUtc(ban.until)}` : "ban bezterminowy"}</Pill>}
-          {data?.isActiveNow && <Pill tone="success">teraz w aplikacji</Pill>}
+          {data?.isActiveNow && !ban && <Pill tone="success">teraz w aplikacji</Pill>}
           {data && !data.emailConfirmed && <Pill tone="warning">e-mail niepotwierdzony</Pill>}
         </div>
         <p className="text-sm text-slate-400">
