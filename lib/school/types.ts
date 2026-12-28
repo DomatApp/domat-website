@@ -334,3 +334,36 @@ export interface Admin {
   /** Wskazany w ustawieniach serwera, więc panel nie odbiera mu roli. */
   isSuperAdmin: boolean;
 }
+
+/** Strona konta w panelu (EduBackend, Infrastructure/Admin/AccountService.cs). Czasy są w UTC, bez strefy. */
+export interface AccountDetails {
+  emailConfirmed: boolean;
+  grade: number;
+  createdAt: string;
+  lastLoggedInAt: string;
+  lastUsedAt: string;
+  isActiveNow: boolean;
+  devices: number;
+  answered: number;
+  correct: number;
+  days: { date: string; answered: number; correct: number }[];
+  /** Dział jest pusty w egzaminie. */
+  recent: { at: string; department: string | null; status: string; seconds: number }[];
+  arenaLevel: number;
+  arenaWins: number;
+  arenaLosses: number;
+  exams: number;
+  classes: number;
+  /** Dlaczego konta nie można zbanować ani usunąć. */
+  protected: string | null;
+  bans: {
+    id: number;
+    reason: string;
+    until: string | null;
+    givenBy: string | null;
+    givenAt: string;
+    liftedBy: string | null;
+    liftedAt: string | null;
+    isInForce: boolean;
+  }[];
+}

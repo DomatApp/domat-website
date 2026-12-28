@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
-import { DayColumns } from "@/components/admin/DayColumns";
+import { BLUE, DayColumns, ORANGE } from "@/components/admin/DayColumns";
 import { GradeBars } from "@/components/admin/GradeBars";
 import { HistorySection } from "@/components/admin/HistorySection";
 import { UsageSection } from "@/components/admin/UsageSection";
@@ -14,8 +14,6 @@ import { downloadCsv } from "@/lib/school/csv";
 import { formatDay, formatTime, plural, students } from "@/lib/school/format";
 import type { AdminStats, Growth, InteractionSummary, Usage, UsageRange } from "@/lib/school/types";
 
-const BLUE = "#338ced";
-const ORANGE = "#e76624";
 const REFRESH_MS = 60_000;
 
 const number = (value: number) => value.toLocaleString("pl-PL");

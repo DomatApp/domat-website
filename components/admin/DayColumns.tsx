@@ -10,6 +10,8 @@ export interface Series {
   values: number[];
 }
 
+export const BLUE = "#338ced";
+export const ORANGE = "#e76624";
 const HEIGHT = 140;
 
 /** Najmniejsza „okrągła” liczba nie mniejsza od podanej, podzielna przez 2, żeby środek osi też był całkowity. */

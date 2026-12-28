@@ -9,6 +9,8 @@ export async function POST(request: Request) {
   if (response.status === 401) {
     return problem(401, "Nieprawidłowy e-mail lub hasło. Po 5 błędnych próbach konto szkolne blokuje się na 5 minut.");
   }
+  // Zbanowane konto: serwer podaje, do kiedy i dlaczego.
+  if (response.status === 403) return problem(403, (await response.json().catch(() => null))?.message ?? "To konto jest zablokowane.");
   if (!response.ok) return problem(response.status < 500 ? 400 : 502, "Nie udało się zalogować. Spróbuj ponownie za chwilę.");
 
   const tokens = await response.json();
