@@ -25,14 +25,14 @@ export function ArenaEditor({ draft, onChange }: { draft: GameContent; onChange:
             small look="secondary"
             onClick={() => onChange({
               ...draft,
-              characters: [...characters, { ...characters[0], id: newId("postac", characters.map((item) => item.id)), name: "Nowa postać", color: "#7C3AED" }],
+              characters: [...characters, { ...characters[0], id: newId("postac", characters.map((item) => item.id)), name: "Nowa postać", color: "#7C3AED", isForEveryone: false }],
             })}
           >
             + Nowa postać
           </Button>
         </div>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-300">
-          Nowa postać wygląda jak donat w wybranym kolorze. Własny rysunek trzeba dodać w aplikacji. Żeby uczniowie mogli ją zdobyć, dodaj ją do nagród sezonu.
+          Nowa postać wygląda jak donat w wybranym kolorze. Własny rysunek trzeba dodać w aplikacji. Żeby uczniowie mogli ją zdobyć, dodaj ją do nagród sezonu. Ataki postaci, którą uczeń ma, może on dać też innym swoim postaciom.
         </p>
         <div className="mt-5 space-y-4">
           {characters.map((item, index) => {
@@ -40,7 +40,7 @@ export function ArenaEditor({ draft, onChange }: { draft: GameContent; onChange:
             return (
               <Card key={item.id}>
                 <Heading
-                  name={item.name} note={index === 0 ? "mają wszyscy" : where.length > 0 ? `nagroda: ${where.join(", ")}` : null}
+                  name={item.name} note={index === 0 || item.isForEveryone ? "mają wszyscy" : where.length > 0 ? `nagroda: ${where.join(", ")}` : null}
                   canRemove={index > 0 && where.length === 0} onRemove={() => onChange({ ...draft, characters: characters.toSpliced(index, 1) })}
                 />
                 <div className={GRID}>
@@ -58,6 +58,12 @@ export function ArenaEditor({ draft, onChange }: { draft: GameContent; onChange:
                       {attacks.map((attack) => <option key={attack.id} value={attack.id} disabled={attack.id === item.ultraIds[1 - slot]}>{attack.name}</option>)}
                     </Select>
                   ))}
+                  {index > 0 && (
+                    <Select label="Kto ją ma" value={item.isForEveryone ? "all" : "earned"} onChange={(e) => setCharacter(index, { isForEveryone: e.target.value === "all" })}>
+                      <option value="earned">Trzeba ją zdobyć</option>
+                      <option value="all">Każdy uczeń</option>
+                    </Select>
+                  )}
                 </div>
               </Card>
             );
