@@ -25,6 +25,7 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 Ekrany `/szkola/*` i `/admin` (statystyki, szkoły i administratorzy) korzystają z API EduBackend (opis: `docs/modul-szkolny.md` w tamtym repozytorium).
 
 - Tokeny są w ciasteczkach `httpOnly`. Przeglądarka woła `/api/backend/*` i `/api/session/*`, a serwer Next.js dokłada token. Quiz na żywo łączy się z API bezpośrednio, jednorazowym biletem.
+- Uczniowie dołączają do quizu w aplikacji. Kod QR na tablicy to `https://app.do-mat.pl/?quiz=<kod pokoju>&klasa=<kod klasy>`. Ekran `/szkola/gra` zostaje jako zapasowy.
 - `proxy.ts` wpuszcza na ekrany tylko właściwą rolę. O dostępie do danych decyduje i tak API.
 - `DOMAT_API_URL` (opcjonalnie) zmienia adres API. Domyślnie `https://api.do-mat.pl`. Lokalnie: `DOMAT_API_URL=http://localhost:5117 npm run dev`.
 
