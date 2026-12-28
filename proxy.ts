@@ -12,7 +12,8 @@ const RULES: [prefix: string, roles: Role[]][] = [
   ["/szkola/gra", ["Student"]],
 ];
 
-const SIGN_IN = ["/szkola", "/szkola/logowanie", "/szkola/uczen"];
+/** Zalogowany omija tylko formularz swojej roli. Wybór wejścia (/szkola) widzi zawsze każdy. */
+const SIGN_IN = ["/szkola/logowanie", "/szkola/uczen"];
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -21,7 +22,8 @@ export function proxy(request: NextRequest) {
   const roles = claims && (claims.expiresAt > Date.now() || !claims.roles.includes("Student")) ? claims.roles : [];
 
   if (SIGN_IN.includes(pathname)) {
-    return roles.length > 0 && !search ? NextResponse.redirect(new URL(homeOf(roles), request.url)) : NextResponse.next();
+    const ownForm = roles.includes("Student") === (pathname === "/szkola/uczen");
+    return roles.length > 0 && ownForm && !search ? NextResponse.redirect(new URL(homeOf(roles), request.url)) : NextResponse.next();
   }
 
   const rule = RULES.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
