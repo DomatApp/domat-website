@@ -50,6 +50,10 @@ export interface Character {
   ultraIds: string[];
   /** Mają ją wszyscy, choć nie jest pierwsza. Starszy serwer tego nie przysyła. */
   isForEveryone?: boolean;
+  /** Nie pasuje do niej żadna polewa, także dodana później. */
+  noIcing?: boolean;
+  /** Pojedyncze przebrania, które do niej nie pasują. */
+  unfitIds?: string[] | null;
 }
 
 export interface GameContent {
