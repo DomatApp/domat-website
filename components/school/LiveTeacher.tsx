@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { QRCodeSVG } from "qrcode.react";
 import { plural } from "@/lib/school/format";
 import { useLive } from "@/lib/school/live";
 import type { LiveState } from "@/lib/school/types";
@@ -12,7 +13,7 @@ import { Shell } from "./Shell";
 import { Button, Card, Confirm, Loading, Notice } from "./ui";
 
 /** Ekran nauczyciela, pokazywany klasie na tablicy: dlatego nie ma na nim odpowiedzi przed końcem pytania. */
-export function LiveTeacher({ code }: { code: string }) {
+export function LiveTeacher({ code, classCode }: { code: string; classCode?: string }) {
   const { state, connected, error, send, restart } = useLive(code);
   const [ending, setEnding] = useState(false);
   return (
@@ -30,7 +31,7 @@ export function LiveTeacher({ code }: { code: string }) {
       ) : (
         <>
           {!connected && state.phase !== "finished" && <Reconnecting />}
-          <Board state={state} connected={connected} next={() => send({ type: "next", question: state.question })} />
+          <Board state={state} classCode={classCode} connected={connected} next={() => send({ type: "next", question: state.question })} />
           {state.phase !== "finished" && (
             <div className="mt-10 border-t border-white/10 pt-5">
               <Button small look="quiet" disabled={!connected} onClick={() => setEnding(true)}>Zakończ quiz</Button>
@@ -53,12 +54,21 @@ export function LiveTeacher({ code }: { code: string }) {
   );
 }
 
-function Board({ state, connected, next }: { state: LiveState; connected: boolean; next: () => void }) {
+/** Adres, który uczeń otwiera aparatem telefonu. Aplikacja prosi o alias i PIN, jeśli trzeba, i wchodzi do pokoju. */
+const joinLink = (quiz: string, klasa?: string) => `https://app.do-mat.pl/?${new URLSearchParams({ quiz, ...(klasa && { klasa }) })}`;
+
+function Board({
+  state, classCode, connected, next,
+}: { state: LiveState; classCode?: string; connected: boolean; next: () => void }) {
   if (state.phase === "lobby") {
     return (
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="text-center">
-          <p className="text-slate-300">Zaloguj się na <b className="text-white">{location.host}/szkola</b> i wpisz kod</p>
+          <p className="text-lg font-bold text-white">Zeskanuj kod aparatem telefonu</p>
+          <div className="mx-auto mt-4 w-full max-w-72 rounded-2xl bg-white p-1">
+            <QRCodeSVG value={joinLink(state.code, classCode)} title="Kod QR do quizu" marginSize={4} className="h-auto w-full" />
+          </div>
+          <p className="mt-5 text-slate-300">albo na <b className="text-white">app.do-mat.pl</b> wybierz „Dołącz do quizu na żywo” i wpisz</p>
           <p className="mt-4 bg-gradient-to-r from-blue-400 via-indigo-400 to-pink-500 bg-clip-text font-mono text-6xl font-extrabold tracking-widest text-transparent sm:text-7xl">{state.code}</p>
           <p className="mt-4 text-sm text-slate-400">{plural(state.questionCount, "pytanie", "pytania", "pytań")}, po {state.seconds} s na odpowiedź</p>
           <Button className="mt-6 w-full" disabled={!connected || state.players === 0} onClick={next}>
