@@ -52,7 +52,7 @@ export function StudentsTable({
       </div>
 
       {data.students.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-400">Klasa jest pusta. Wybierz „Dodaj uczniów”, i podaj numery z dziennika.</p>
+        <p className="mt-3 text-sm text-slate-400">Klasa jest pusta. Wybierz „Dodaj uczniów” i podaj numery z dziennika.</p>
       ) : (
         <>
           <div className="mt-4 flex flex-wrap items-center gap-3">
