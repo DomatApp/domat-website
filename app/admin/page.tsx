@@ -214,6 +214,9 @@ function Row({ label, value }: { label: string; value: number }) {
 
 function Interactions({ week, total }: { week: InteractionSummary; total: InteractionSummary }) {
   const rows: [string, keyof InteractionSummary][] = [
+    ...(total.activeLearners === undefined ? [] : [
+      ["Aktywni uczniowie", "activeLearners"], ["W tym z odpowiedzią", "answeringLearners"],
+    ] satisfies [string, keyof InteractionSummary][]),
     ["Otwarte zadania", "tasksOpened"],
     ["Wysłane odpowiedzi", "answersSubmitted"],
     ["Ukończone zadania", "tasksCompleted"],
@@ -232,11 +235,17 @@ function Interactions({ week, total }: { week: InteractionSummary; total: Intera
             </tr>
           ))}
           <tr className="font-bold text-white">
-            <th scope="row" className="py-2 text-left">Suma</th>
+            <th scope="row" className="py-2 text-left">Suma interakcji</th>
             <td className="py-2">{number(week.total)}</td><td className="py-2">{number(total.total)}</td>
           </tr>
         </tbody>
       </table>
+      {total.activeLearners !== undefined && (
+        <p className="mt-3 text-xs leading-relaxed text-slate-400">
+          Aktywny uczeń był zalogowany w tym czasie. Każde konto liczy się raz, razem z kontami od nauczycieli.
+          Odpowiedzi są zapisywane od 24.12.2026, więc wcześniejszych nie widać.
+        </p>
+      )}
       <p className="mt-3 text-xs leading-relaxed text-slate-400">
         Osobno, poza sumą: tabliczka i rachunki, {plural(total.drillAnswers, "odpowiedź", "odpowiedzi", "odpowiedzi")} od początku.
       </p>

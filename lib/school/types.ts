@@ -198,6 +198,10 @@ export interface InteractionSummary {
   drillsOpened: number;
   drillAnswers: number;
   drillsCompleted: number;
+  /** Zalogowani uczniowie, każde konto raz. W sumie od pierwszego konta. Starszy serwer ich nie podaje. */
+  activeLearners?: number;
+  /** Ci z `activeLearners`, którzy mają co najmniej jedną odpowiedź. */
+  answeringLearners?: number;
 }
 
 /** Panel admina (EduBackend, Infrastructure/Admin). Same liczby, bez danych pojedynczych uczniów. */
