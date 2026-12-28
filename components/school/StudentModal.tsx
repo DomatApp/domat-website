@@ -7,18 +7,20 @@ import { formatDateTime, formatDuration, formatLevel, formatPercent, lastSeen, p
 import { forgetNotes } from "@/lib/school/notes";
 import type { ClassProgress, GradeProgress, StudentCard, StudentDetails, TopicState } from "@/lib/school/types";
 import { TaskReviewList } from "./TaskReviewList";
+import { TeacherTopics, useTeacherTopics, type ClassTopics } from "./TeacherTopics";
 import { DepartmentRow, GradeWeeks } from "./ProgressParts";
 import { TopicProfile, type Profile } from "./TopicProfile";
 import { Button, Confirm, Loading, Modal, Notice } from "./ui";
 
 /** Jeden uczeń: konto, profil, postęp i podejścia do zadań. */
 export function StudentModal({
-  id, own, note, readOnly, change, onClose, onNewPin,
+  id, classId, grade, own, note, readOnly, change, onClose, onNewPin,
 }: {
-  id: string; own?: ClassProgress["students"][number]; note?: string; readOnly: boolean; change: (work: () => Promise<unknown>) => Promise<void>;
+  id: string; classId: string; grade: number; own?: ClassProgress["students"][number]; note?: string; readOnly: boolean; change: (work: () => Promise<unknown>) => Promise<void>;
   onClose: () => void; onNewPin: (card: StudentCard) => void;
 }) {
   const { data, error, reload } = useApi<StudentDetails>(`school/students/${id}`);
+  const topics = useTeacherTopics(classId, id);
   const [asking, setAsking] = useState<"pin" | "delete" | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const student = data?.student;
@@ -51,7 +53,10 @@ export function StudentModal({
           </div>
           {problem && <Notice tone="error" className="mt-4">{problem}</Notice>}
 
-          <StudentProfile id={id} />
+          <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-400">Tematy dla tego ucznia</h3>
+          <TeacherTopics topics={topics} grade={grade} readOnly={readOnly} />
+
+          <StudentProfile id={id} topics={readOnly ? undefined : topics} />
 
           <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-400">Własna nauka, bez zadań od Ciebie</h3>
           <OwnLearning own={own} />
@@ -137,7 +142,7 @@ function OwnLearning({ own }: { own?: ClassProgress["students"][number] }) {
 const TITLE = "mt-6 text-sm font-bold uppercase tracking-wider text-slate-400";
 
 /** Liczy go algorytm z całej nauki ucznia: z zadań od nauczyciela i z własnych ćwiczeń. */
-function StudentProfile({ id }: { id: string }) {
+function StudentProfile({ id, topics }: { id: string; topics?: ClassTopics }) {
   const { data, error, reload } = useApi<GradeProgress>(`school/students/${id}/progress`);
   if (!data) return <Loading error={error} retry={reload} />;
   const started = data.departments.filter((department) => department.progress);
@@ -146,7 +151,7 @@ function StudentProfile({ id }: { id: string }) {
       {data.departments.some((department) => department.topics.some((topic) => topic.state)) && (
         <>
           <h3 className={TITLE}>Profil ucznia</h3>
-          <div className="mt-3"><TopicProfile profile={profileOf(data)} /></div>
+          <div className="mt-3"><TopicProfile profile={profileOf(data)} topics={topics} /></div>
         </>
       )}
 
