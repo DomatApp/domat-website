@@ -114,7 +114,7 @@ export function NewLiveRoom({ data, onClose }: { data: ClassDashboard; onClose: 
             const { code } = await api<{ code: string }>("POST", `school/classes/${data.id}/live`, {
               departmentId, questionCount: Number(questionCount), seconds: Number(seconds),
             });
-            router.push(`/szkola/na-zywo/${code}`);
+            router.push(`/szkola/na-zywo/${code}?klasa=${data.code}`);
           });
         }}
       >
@@ -125,7 +125,7 @@ export function NewLiveRoom({ data, onClose }: { data: ClassDashboard; onClose: 
             {[15, 20, 30, 45, 60, 90].map((value) => <option key={value} value={value}>{value} s</option>)}
           </Select>
         </div>
-        <p className="text-xs leading-relaxed text-slate-400">Dołączyć mogą tylko uczniowie tej klasy. Punkty z quizu nie są zapisywane i nie zmieniają statystyk.</p>
+        <p className="text-xs leading-relaxed text-slate-400">Uczniowie dołączają w aplikacji DoMat, kodem QR albo kodem z tablicy. Wejdą tylko uczniowie tej klasy. Punkty z quizu nie są zapisywane i nie zmieniają statystyk.</p>
         {error && <Notice tone="error">{error}</Notice>}
         <Button type="submit" disabled={busy || !departmentId} className="w-full">{busy ? "Przygotowuję pytania…" : "Otwórz pokój"}</Button>
       </form>
