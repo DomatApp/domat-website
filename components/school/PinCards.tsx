@@ -13,7 +13,6 @@ export function PinCards({
   cards, className, classCode, onClose,
 }: { cards: StudentCard[]; className: string; classCode: string; onClose: () => void }) {
   const [closing, setClosing] = useState(false);
-  const address = `${location.host}/szkola/uczen`;
 
   // Zamknięcie karty przeglądarki też bezpowrotnie gubi PIN-y.
   useEffect(() => {
@@ -33,8 +32,8 @@ export function PinCards({
           look="secondary"
           onClick={() =>
             downloadCsv(`${className} PIN-y`, [
-              ["Kod klasy", "Alias", "PIN", "Nauka", "Quiz na żywo"],
-              ...cards.map((card) => [classCode, card.alias, { digits: card.pin }, APP, address]),
+              ["Kod klasy", "Alias", "PIN", "Nauka i quiz"],
+              ...cards.map((card) => [classCode, card.alias, { digits: card.pin }, APP]),
             ])
           }
         >
@@ -70,8 +69,7 @@ export function PinCards({
           {cards.map((card) => (
             <div key={card.id} className="print-card">
               <strong>DoMat · {className}</strong>
-              <span>Nauka: <b>{APP}</b>, przycisk „Mam PIN od nauczyciela”</span>
-              <span>Quiz na żywo: <b>{address}</b></span>
+              <span>Nauka i quiz: <b>{APP}</b>, przycisk „Mam PIN od nauczyciela”</span>
               <span>Kod klasy: <b className="print-code">{classCode}</b></span>
               <span>Alias: <b className="print-code">{card.alias}</b></span>
               <span>PIN: <b className="print-code">{card.pin}</b></span>
