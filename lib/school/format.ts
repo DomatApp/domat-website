@@ -23,6 +23,9 @@ export function formatDuration(seconds: number) {
 
 export const formatPercent = (value: number | null) => (value === null ? "–" : `${value}%`);
 
+/** Poziom od 0 do 1 jako „ok. 7 z 10”, tak jak w aplikacji ucznia. */
+export const formatLevel = (share: number) => `ok. ${Math.min(10, Math.max(1, Math.round(10 * share)))} z 10`;
+
 /** „1 uczeń”, „2 uczniów”: polska odmiana po liczbie. */
 export function plural(count: number, one: string, few: string, many: string) {
   const lastTwo = count % 100;

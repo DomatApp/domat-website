@@ -2,17 +2,18 @@
 
 import React, { useState } from "react";
 import { api, messageOf, useApi } from "@/lib/school/api";
-import { formatDateTime, formatDuration, formatPercent, lastSeen, plural } from "@/lib/school/format";
+import { departmentName } from "@/lib/school/curriculum";
+import { formatDateTime, formatDuration, formatLevel, formatPercent, lastSeen, plural } from "@/lib/school/format";
 import { forgetNotes } from "@/lib/school/notes";
-import type { GradeProgress, StudentCard, StudentDetails } from "@/lib/school/types";
+import type { ClassProgress, GradeProgress, StudentCard, StudentDetails } from "@/lib/school/types";
 import { TaskReviewList } from "./TaskReviewList";
 import { Bar, Button, Confirm, Loading, Modal, Notice } from "./ui";
 
 /** Jeden uczeń: konto, postęp w działach i podejścia do zadań. */
 export function StudentModal({
-  id, note, readOnly, change, onClose, onNewPin,
+  id, own, note, readOnly, change, onClose, onNewPin,
 }: {
-  id: string; note?: string; readOnly: boolean; change: (work: () => Promise<unknown>) => Promise<void>;
+  id: string; own?: ClassProgress["students"][number]; note?: string; readOnly: boolean; change: (work: () => Promise<unknown>) => Promise<void>;
   onClose: () => void; onNewPin: (card: StudentCard) => void;
 }) {
   const { data, error, reload } = useApi<StudentDetails>(`school/students/${id}`);
@@ -48,7 +49,10 @@ export function StudentModal({
           </div>
           {problem && <Notice tone="error" className="mt-4">{problem}</Notice>}
 
-          <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-400">Postęp w działach</h3>
+          <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-400">Własna nauka, bez zadań od Ciebie</h3>
+          <OwnLearning own={own} />
+
+          <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-400">Postęp w działach z całej nauki</h3>
           <StudentProgress id={id} />
 
           <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-400">Podejścia</h3>
@@ -105,11 +109,34 @@ export function StudentModal({
   );
 }
 
+const percent = (progress: number) => Math.floor(100 * progress);
+
+function OwnLearning({ own }: { own?: ClassProgress["students"][number] }) {
+  if (!own?.topics.length) return <p className="mt-3 text-sm text-slate-400">Nie ma jeszcze postępu z samodzielnych ćwiczeń z poziomu tej klasy.</p>;
+  return (
+    <>
+      <p className="mt-3 text-sm text-slate-300">
+        Poziom: <b className="text-white">{own.level === null ? "za mało zadań" : formatLevel(own.level)}</b>
+      </p>
+      <ul className="mt-3 space-y-2 text-sm text-slate-300">
+        {own.topics.map((topic) => (
+          <li key={`${topic.department} ${topic.name}`} className="flex justify-between gap-4">
+            <span>{topic.name}<span className="block text-xs text-slate-400">{departmentName(topic.department)}</span></span>
+            <span className="shrink-0 text-right">
+              <b className="text-white">{percent(topic.progress)}%</b>
+              {topic.prediction !== null && <span className="block text-xs text-slate-400">{formatLevel(topic.prediction)}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 /** Liczy go algorytm z całej nauki ucznia: z zadań od nauczyciela i z własnych ćwiczeń. */
 function StudentProgress({ id }: { id: string }) {
   const { data, error, reload } = useApi<GradeProgress>(`school/students/${id}/progress`);
   if (!data) return <Loading error={error} retry={reload} />;
-  const percent = (progress: number) => Math.floor(100 * progress);
   const started = data.departments.filter((department) => department.progress);
   if (started.length === 0) return <p className="mt-3 text-sm text-slate-400">Uczeń nie opanował jeszcze żadnej umiejętności.</p>;
   return (
@@ -117,8 +144,8 @@ function StudentProgress({ id }: { id: string }) {
       {started.map((department) => (
         <details key={department.id} className="rounded-2xl border border-white/10 bg-white/5 p-4">
           <summary className="cursor-pointer text-sm text-slate-300">
-            <b className="text-white">{department.name}</b> · {percent(department.progress!)}%
-            <Bar className="mt-2" value={percent(department.progress!)} label={`Postęp: ${department.name}`} />
+            <b className="text-white">{departmentName(department.name)}</b> · {percent(department.progress!)}%
+            <Bar className="mt-2" value={percent(department.progress!)} label={`Postęp: ${departmentName(department.name)}`} />
           </summary>
           <ul className="mt-4 space-y-2 text-sm text-slate-300">
             {department.topics.filter((topic) => topic.progress !== null).map((topic) => (

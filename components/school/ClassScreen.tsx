@@ -6,8 +6,9 @@ import { useRouter } from "next/navigation";
 import { api, messageOf, useApi } from "@/lib/school/api";
 import { formatDate, formatDuration, formatPercent, plural, students as countStudents } from "@/lib/school/format";
 import { forgetNotes } from "@/lib/school/notes";
-import type { AssignmentRow, ClassDashboard, StudentCard } from "@/lib/school/types";
+import type { AssignmentRow, ClassDashboard, ClassStats, StudentCard } from "@/lib/school/types";
 import { AddStudents, NewAssignment, NewLiveRoom } from "./ClassForms";
+import { ClassStatsSection } from "./ClassStatsSection";
 import { PinCards } from "./PinCards";
 import { Shell } from "./Shell";
 import { StudentsTable } from "./StudentsTable";
@@ -18,6 +19,8 @@ type Dialog = "students" | "assignment" | "live" | "archive" | "delete" | null;
 export function ClassScreen({ id }: { id: string }) {
   const router = useRouter();
   const { data, error, reload } = useApi<ClassDashboard>(`school/classes/${encodeURIComponent(id)}`);
+  // Osobno, bo model liczy je dłużej niż resztę ekranu.
+  const stats = useApi<ClassStats>(`school/classes/${encodeURIComponent(id)}/stats`);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [cards, setCards] = useState<StudentCard[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -30,6 +33,7 @@ export function ClassScreen({ id }: { id: string }) {
     try {
       await work();
       await reload();
+      void stats.reload();
     } catch (failure) {
       setProblem(messageOf(failure));
     }
@@ -42,9 +46,9 @@ export function ClassScreen({ id }: { id: string }) {
   const { summary } = data;
   const tiles = [
     { label: "Uczniowie", value: String(summary.students), note: `${summary.studentsWithAttempts} z co najmniej jedną próbą` },
-    { label: "Średnia skuteczność", value: formatPercent(summary.effectiveness), note: "poprawne odpowiedzi we wszystkich próbach" },
+    { label: "Średnia skuteczność", value: formatPercent(summary.effectiveness), note: "poprawne odpowiedzi w zadaniach od Ciebie" },
     { label: "Ukończone zadania", value: formatPercent(summary.completion), note: `zadane działy: ${data.assignments.length}` },
-    { label: "Czas nauki", value: formatDuration(summary.durationSeconds), note: "łącznie cała klasa" },
+    { label: "Czas nauki", value: formatDuration(summary.durationSeconds), note: "zadania od Ciebie, łącznie cała klasa" },
   ];
 
   return (
@@ -112,7 +116,9 @@ export function ClassScreen({ id }: { id: string }) {
         )}
       </section>
 
-      <StudentsTable data={data} change={change} onNewPin={(card) => setCards([card])} />
+      <ClassStatsSection data={stats.data} error={stats.error} retry={stats.reload} />
+
+      <StudentsTable data={data} own={stats.data?.own} change={change} onNewPin={(card) => setCards([card])} />
 
       <section className="mt-12 flex flex-wrap gap-3 border-t border-white/10 pt-6">
         {!data.archivedAt && <Button small look="quiet" onClick={() => setDialog("archive")}>Przenieś klasę do archiwum</Button>}

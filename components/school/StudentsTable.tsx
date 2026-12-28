@@ -2,9 +2,9 @@
 
 import React, { useState } from "react";
 import { downloadCsv } from "@/lib/school/csv";
-import { formatDuration, formatPercent, lastSeen, plural } from "@/lib/school/format";
+import { formatDuration, formatLevel, formatPercent, lastSeen, plural, tasks } from "@/lib/school/format";
 import { useNotes } from "@/lib/school/notes";
-import type { ClassDashboard, StudentCard, StudentRow } from "@/lib/school/types";
+import type { ClassDashboard, ClassWork, StudentCard, StudentRow } from "@/lib/school/types";
 import { StudentModal } from "./StudentModal";
 import { Bar, Button, Pill } from "./ui";
 
@@ -16,8 +16,8 @@ const FILTERS: [label: string, matches: (student: StudentRow) => boolean][] = [
 
 /** Tabela „kto, ile, jak”. */
 export function StudentsTable({
-  data, change, onNewPin,
-}: { data: ClassDashboard; change: (work: () => Promise<unknown>) => Promise<void>; onNewPin: (card: StudentCard) => void }) {
+  data, own, change, onNewPin,
+}: { data: ClassDashboard; own?: ClassWork; change: (work: () => Promise<unknown>) => Promise<void>; onNewPin: (card: StudentCard) => void }) {
   const [filter, setFilter] = useState(0);
   const [search, setSearch] = useState("");
   const [opened, setOpened] = useState<string | null>(null);
@@ -25,6 +25,8 @@ export function StudentsTable({
   const wanted = search.trim().toLowerCase();
   const shown = data.students.filter((student) => FILTERS[filter][1](student) && student.alias.toLowerCase().includes(wanted));
   const assigned = data.assignments.length;
+  const levelOf = (id: string) => own?.progress?.students.find((student) => student.student_id === id)?.level ?? null;
+  const ownTasks = (id: string) => own?.students.find((student) => student.id === id)?.answered ?? 0;
 
   return (
     <section className="mt-10">
@@ -35,9 +37,10 @@ export function StudentsTable({
             small look="secondary"
             onClick={() =>
               downloadCsv(`${data.name} wyniki`, [
-                ["Alias", "Ukończone", "Zadane", "Próby", "Skuteczność %", "Czas (min)", "Ostatnia aktywność"],
+                ["Alias", "Ukończone", "Zadane", "Próby", "Skuteczność %", "Poziom z własnej nauki (z 10)", "Własne zadania", "Czas (min)", "Ostatnia aktywność"],
                 ...shown.map((student) => [
                   student.alias, student.completed, assigned, student.attempts, student.effectiveness ?? "",
+                  levelOf(student.id) === null ? "" : formatLevel(levelOf(student.id)!), own ? ownTasks(student.id) : "",
                   Math.round(student.durationSeconds / 60), student.lastActiveAt ? lastSeen(student.lastActiveAt) : "",
                 ]),
               ])
@@ -72,11 +75,11 @@ export function StudentsTable({
           </div>
 
           <div className="mt-4 overflow-x-auto rounded-3xl border border-white/10 bg-slate-900/70">
-            <table className="w-full min-w-[860px] text-left text-sm">
+            <table className="w-full min-w-[1000px] text-left text-sm">
               <thead className="border-b border-white/15 text-xs uppercase tracking-wider text-slate-400">
                 <tr>
                   <th className="p-4">Alias</th><th className="p-4">Moja notatka</th><th className="p-4">Ukończone</th>
-                  <th className="p-4">Skuteczność</th><th className="p-4">Czas</th><th className="p-4">Ostatnia aktywność</th>
+                  <th className="p-4">Skuteczność</th><th className="p-4">Poziom z własnej nauki</th><th className="p-4">Czas</th><th className="p-4">Ostatnia aktywność</th>
                 </tr>
               </thead>
               <tbody>
@@ -105,6 +108,16 @@ export function StudentsTable({
                       <span className="font-bold text-white">{formatPercent(student.effectiveness)}</span>
                       {student.effectiveness !== null && <Bar className="mt-1.5 w-24" value={student.effectiveness} label={`Skuteczność ${student.alias}`} />}
                     </td>
+                    <td className="p-4">
+                      {!own || !student.isActive ? <span className="text-slate-400">–</span> : (
+                        <>
+                          {levelOf(student.id) === null
+                            ? <span className="text-slate-400">{own.progress ? "za mało zadań" : "–"}</span>
+                            : <span className="font-bold text-white">{formatLevel(levelOf(student.id)!)}</span>}
+                          <span className="block text-xs text-slate-400">{tasks(ownTasks(student.id))}</span>
+                        </>
+                      )}
+                    </td>
                     <td className="p-4 text-slate-200">{formatDuration(student.durationSeconds)}</td>
                     <td className="p-4 text-slate-300">{lastSeen(student.lastActiveAt)}</td>
                   </tr>
@@ -114,14 +127,14 @@ export function StudentsTable({
             {shown.length === 0 && <p className="p-8 text-center text-sm text-slate-400">Nikt nie pasuje do filtra.</p>}
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
-            Skuteczność i czas dotyczą zadań od Ciebie. Każdy uczeń dostaje pytania o innej trudności, więc umiejętności lepiej porównać w postępie po kliknięciu aliasu. Alias to klasa i numer z dziennika. Uczniowie są w kolejności z dziennika, a ich imion nie zapisujemy. Notatki przy aliasach zostają tylko w tej przeglądarce: nie wysyłamy ich na serwer i nie ma ich w pliku CSV.
+            Skuteczność i czas dotyczą zadań od Ciebie. Poziom z własnej nauki je pomija: mówi, ile z 10 typowych zadań z materiału klasy {data.grade} uczeń rozwiązałby teraz bez pomocy, sądząc po tym, co sam ćwiczył w aplikacji. To przypuszczenie algorytmu, a nie ocena. Każdy uczeń dostaje pytania o innej trudności, więc umiejętności lepiej porównać w postępie po kliknięciu aliasu. Alias to klasa i numer z dziennika. Uczniowie są w kolejności z dziennika, a ich imion nie zapisujemy. Notatki przy aliasach zostają tylko w tej przeglądarce: nie wysyłamy ich na serwer i nie ma ich w pliku CSV.
           </p>
         </>
       )}
 
       {opened && (
         <StudentModal
-          id={opened} note={notes[opened]} readOnly={data.archivedAt !== null} change={change}
+          id={opened} own={own?.progress?.students.find((student) => student.student_id === opened)} note={notes[opened]} readOnly={data.archivedAt !== null} change={change}
           onClose={() => setOpened(null)}
           onNewPin={(card) => {
             setOpened(null);
