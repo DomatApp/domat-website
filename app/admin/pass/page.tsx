@@ -3,12 +3,15 @@
 import React, { useEffect, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ArenaEditor } from "@/components/admin/ArenaEditor";
+import { OutfitEditor } from "@/components/admin/OutfitEditor";
 import { SeasonEditor } from "@/components/admin/SeasonEditor";
+import { ShopEditor } from "@/components/admin/ShopEditor";
+import { ThemeEditor } from "@/components/admin/ThemeEditor";
 import { Button, Confirm, Loading, Notice } from "@/components/school/ui";
 import { api, messageOf, useAction, useApi } from "@/lib/school/api";
 import type { BalanceRow, GameContent, GameResponse } from "@/lib/school/game";
 
-const SECTIONS = { seasons: "Sezony", arena: "Postacie i ataki" };
+const SECTIONS = { seasons: "Sezony", shop: "Sklep", outfits: "Przebrania", themes: "Motywy", arena: "Postacie i ataki" };
 
 export default function PassPage() {
   const { data, error, reload } = useApi<GameResponse>("admin/game");
@@ -47,7 +50,7 @@ export default function PassPage() {
 
   return (
     <AdminShell>
-      <h1 className="text-3xl font-extrabold text-white">Karnet i Arena</h1>
+      <h1 className="text-3xl font-extrabold text-white">Karnet, sklep i Arena</h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
         Zmiany widzą uczniowie najpóźniej minutę po zapisaniu. Zaplanowany sezon rusza sam o północy wybranego dnia.
       </p>
@@ -70,9 +73,11 @@ export default function PassPage() {
           </div>
 
           <div className="mt-6">
-            {section === "seasons"
-              ? <SeasonEditor data={data} draft={draft} onChange={change} />
-              : <ArenaEditor draft={draft} onChange={change} />}
+            {section === "seasons" && <SeasonEditor data={data} draft={draft} onChange={change} />}
+            {section === "shop" && <ShopEditor today={data.today} draft={draft} onChange={change} />}
+            {section === "outfits" && <OutfitEditor saved={data.content} draft={draft} onChange={change} />}
+            {section === "themes" && <ThemeEditor saved={data.content} draft={draft} onChange={change} />}
+            {section === "arena" && <ArenaEditor draft={draft} onChange={change} />}
           </div>
 
           {failure && <Notice tone="error" className="mt-6 whitespace-pre-line">{failure}</Notice>}
