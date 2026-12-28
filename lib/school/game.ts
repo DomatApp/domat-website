@@ -161,3 +161,29 @@ export const nextDay = (day: string, days = 1) => {
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 };
+
+/** Co można nadać uczniowi (EduBackend, Infrastructure/Admin/GrantService.cs). */
+export type GrantKind = "Sprinkles" | "PassLevel" | "Streak" | "Wearable" | "Character" | "Attack";
+
+export interface LearnerAccount {
+  id: string;
+  email: string | null;
+  username: string | null;
+  sprinkles: number;
+  season: string;
+  level: number;
+  maxLevel: number;
+  streak: number;
+  items: { kind: GrantKind; id: string; name: string; place: OutfitPlace | "Theme" | null; isOwned: boolean }[];
+  /** Od najnowszego, także cofnięte. */
+  grants: {
+    id: number;
+    kind: GrantKind;
+    name: string | null;
+    amount: number;
+    givenBy: string | null;
+    givenAt: string;
+    revokedBy: string | null;
+    revokedAt: string | null;
+  }[];
+}
