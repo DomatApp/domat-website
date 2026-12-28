@@ -16,7 +16,8 @@ export interface Reward {
   level: number;
   name: string;
   place: RewardPlace;
-  color: string | null;
+  /** Nieużywane: nazwa i kolor są przy przebraniu, motywie, ataku i postaci. */
+  color?: string | null;
   /** Ile posypki, tylko dla „Sprinkles”. */
   amount?: number | null;
 }
@@ -54,6 +55,51 @@ export interface Character {
   ultraIds: string[];
   /** Mają ją wszyscy, choć nie jest pierwsza. Starszy serwer tego nie przysyła. */
   isForEveryone?: boolean;
+  /** Nie pasuje do niej żadna polewa. */
+  noIcing?: boolean;
+  /** Przebrania, które do niej nie pasują. */
+  unfitIds?: string[] | null;
+}
+
+/** Coś do założenia albo tytuł. */
+export interface Outfit {
+  id: string;
+  name: string;
+  place: OutfitPlace;
+  /** Tylko polewa. */
+  color: string | null;
+  /** Wgrany plik; bez niego przebranie rysuje aplikacja. */
+  image: string | null;
+}
+
+/** Miejsca przebrań w kolejności z panelu. */
+export const PLACES = {
+  Icing: "Polewa", Head: "Czapka", Hair: "Włosy", Eyes: "Okulary / oczy", Neck: "Dodatek na szyję", Mouth: "Dodatek pod nosem", Title: "Tytuł w Arenie",
+} as const;
+export type OutfitPlace = keyof typeof PLACES;
+
+export const BACKDROPS = {
+  None: "Bez ruchu", Stars: "Gwiazdy i księżyc", Sprinkles: "Spadająca posypka", Bubbles: "Bąbelki i fale", Fireworks: "Fajerwerki z napisem 2027", Snow: "Śnieg i lampki",
+} as const;
+
+/** Motyw aplikacji. */
+export interface Theme {
+  id: string;
+  name: string;
+  /** Tło w ciemnym i jasnym wyglądzie. */
+  dark: string;
+  light: string;
+  /** Ramki i przyciski; pusta lista to zwykłe kolory aplikacji. */
+  colors: string[];
+  backdrop: keyof typeof BACKDROPS;
+  music: string | null;
+}
+
+export interface ShopItem {
+  id: string;
+  price: number;
+  /** Ostatni dzień oferty sezonowej. */
+  lastDay: string | null;
 }
 
 export interface GameContent {
@@ -61,6 +107,9 @@ export interface GameContent {
   /** Pierwszą i te z `isForEveryone` mają wszyscy, pozostałe trzeba zdobyć w karnecie. */
   characters: Character[];
   seasons: Season[];
+  outfits: Outfit[];
+  themes: Theme[];
+  shop: ShopItem[];
   /** Które dodatki z kodu serwera już tu trafiły. Odsyłane bez zmian. */
   revision: number;
 }
@@ -96,28 +145,6 @@ export const QUESTS: Record<string, { kind: QuestKind; isBig: boolean; label: st
 
 export const questType = (quest: Quest) =>
   Object.values(QUESTS).find((type) => type.kind === quest.kind && type.isBig === quest.isBig)!;
-
-/** Rysunki, które ma aplikacja (DoMat, lib/widgets/domat_outfit.dart i lib/config/app_themes.dart). Nowy wymaga nowej wersji aplikacji. */
-export const DRAWINGS: { id: string; name: string; place: RewardPlace }[] = [
-  { id: "okulary", name: "Ciemne okulary", place: "Eyes" },
-  { id: "muszka", name: "Muszka", place: "Neck" },
-  { id: "lancuch", name: "Złoty łańcuch", place: "Neck" },
-  { id: "wasy", name: "Wąsy", place: "Mouth" },
-  { id: "kapelusz", name: "Kapelusz szefa", place: "Head" },
-  { id: "kapelusz-czarny", name: "Czarny kapelusz", place: "Head" },
-  { id: "kapelusz-cekinowy", name: "Cekinowy kapelusz 2027", place: "Head" },
-  { id: "czapka-mikolaja", name: "Czapka Mikołaja", place: "Head" },
-  { id: "czapka-z-daszkiem", name: "Czapka z daszkiem", place: "Head" },
-  { id: "korona", name: "Korona", place: "Head" },
-  { id: "loki", name: "Loki", place: "Hair" },
-  { id: "irokez", name: "Irokez", place: "Hair" },
-  { id: "okulary-gwiazdki", name: "Okulary gwiazdki", place: "Eyes" },
-  { id: "motyw-sylwester-2027", name: "Motyw Sylwester 2027", place: "Theme" },
-  { id: "motyw-swiateczny", name: "Motyw świąteczny", place: "Theme" },
-  { id: "motyw-nocy", name: "Motyw nocy", place: "Theme" },
-  { id: "motyw-cukierni", name: "Motyw cukierni", place: "Theme" },
-  { id: "motyw-morski", name: "Motyw morski", place: "Theme" },
-];
 
 /** Identyfikator z nazwy, inny niż wszystkie zajęte. Potem się nie zmienia, bo uczniowie mają go zapisany. */
 export function newId(name: string, taken: string[]): string {
