@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Button, Card, Field, Notice, Pill, Select } from "@/components/school/ui";
 import { formatDate } from "@/lib/school/format";
 import {
-  DRAWINGS, MAX_LEVEL, newId, nextDay, QUESTS, questType,
+  DRAWINGS, MAX_LEVEL, MAX_SPRINKLES, newId, nextDay, QUESTS, questType,
   type GameContent, type GameResponse, type Quest, type Reward, type Season,
 } from "@/lib/school/game";
 import { NumberField } from "./NumberField";
@@ -35,7 +35,7 @@ export function SeasonEditor({
     const id = Math.max(...seasons.map((item) => item.id)) + 1;
     onChange({
       ...draft,
-      seasons: [...seasons, { id, name: `Sezon ${id}`, startsOn: afterLast > tomorrow ? afterLast : tomorrow, quests: last.quests, rewards: [] }],
+      seasons: [...seasons, { id, name: `Sezon ${id}`, startsOn: afterLast > tomorrow ? afterLast : tomorrow, quests: last.quests, rewards: [], sprinklesPerLevel: 0 }],
     });
     setOpenId(id);
   };
@@ -68,7 +68,7 @@ export function SeasonEditor({
         </div>
         <Notice tone={isStarted ? "warning" : "info"} className="mt-5">
           {isStarted
-            ? "Uczniowie już grają w tym sezonie. Możesz dodawać nagrody i zadania, ale nagrody nie można usunąć ani przenieść na wyższy poziom, żeby nikt nie stracił zdobytej."
+            ? "Uczniowie już grają w tym sezonie. Możesz dodawać nagrody i zadania, ale nagrody nie można usunąć, zmniejszyć ani przenieść na wyższy poziom, żeby nikt nie stracił zdobytej."
             : "W dniu startu każdy uczeń zaczyna od poziomu 0. Zdobyte nagrody, posypka i punkty zostają."}
         </Notice>
       </Card>
@@ -102,6 +102,7 @@ function Rewards({
     const taken = draft.seasons.flatMap((item) => item.rewards.map((reward) => reward.id)).concat(DRAWINGS.map((item) => item.id));
     if (choice === "icing") onChange([...rewards, { id: newId("polewa", taken), level, name: "Nowa polewa", place: "Icing", color: "#7C3AED" }]);
     else if (choice === "title") onChange([...rewards, { id: newId("tytul", taken), level, name: "Nowy tytuł", place: "Title", color: null }]);
+    else if (choice === "sprinkles") onChange([...rewards, { id: newId("posypka", taken), level, name: "Posypka", place: "Sprinkles", color: null, amount: 20 }]);
     else {
       const option = options.find((item) => `${item.place}/${item.id}` === choice);
       if (option) onChange([...rewards, { ...option, level }]);
@@ -120,7 +121,7 @@ function Rewards({
   return (
     <Card>
       <h2 className="text-xl font-extrabold text-white">Nagrody</h2>
-      <p className="mt-1 text-sm text-slate-300">Sezon ma {MAX_LEVEL} poziomów. Na jednym poziomie może być kilka nagród.</p>
+      <p className="mt-1 text-sm text-slate-300">Sezon ma {MAX_LEVEL} poziomów. Na jednym poziomie może być kilka nagród.{season.sprinklesPerLevel > 0 && ` Każdy poziom daje też ${season.sprinklesPerLevel} posypki.`}</p>
       <ul className="mt-5 space-y-3">
         {rewards.map((reward, index) => {
           const before = started.find((item) => item.id === reward.id && item.place === reward.place);
@@ -132,13 +133,15 @@ function Rewards({
                 <Field label={reward.place === "Icing" ? "Polewa" : "Tytuł w Arenie"} maxLength={40} required value={reward.name} onChange={(e) => set({ name: e.target.value })} />
               ) : (
                 <p className="pb-3">
-                  <span className="block text-sm text-slate-400">{reward.place === "Attack" ? "Atak" : reward.place === "Character" ? "Postać" : "Ubranie"}</span>
+                  <span className="block text-sm text-slate-400">{reward.place === "Attack" ? "Atak" : reward.place === "Character" ? "Postać" : reward.place === "Theme" ? "Motyw aplikacji" : reward.place === "Sprinkles" ? "Do wydania w sklepie" : "Ubranie"}</span>
                   <span className="font-bold text-white">{shown(reward)}</span>
                 </p>
               )}
               {reward.place === "Icing"
                 ? <Field label="Kolor" type="color" className="[&>input]:h-[50px] [&>input]:p-1.5" value={reward.color ?? "#000000"} onChange={(e) => set({ color: e.target.value.toUpperCase() })} />
-                : <span className="hidden sm:block" />}
+                : reward.place === "Sprinkles"
+                  ? <NumberField label="Ile" min={before?.amount ?? 1} max={MAX_SPRINKLES} value={reward.amount ?? 0} onChange={(amount) => set({ amount })} />
+                  : <span className="hidden sm:block" />}
               <NumberField label="Poziom" min={1} max={before?.level ?? MAX_LEVEL} value={reward.level} onChange={(level) => set({ level })} />
               {before
                 ? <span className="hidden w-16 sm:block" />
@@ -152,9 +155,11 @@ function Rewards({
         <Select label="Dodaj nagrodę" className="flex-1" value={choice} onChange={(e) => setChoice(e.target.value)}>
           <option value="icing">Nowa polewa w wybranym kolorze</option>
           <option value="title">Nowy tytuł w Arenie</option>
+          <option value="sprinkles">Posypka</option>
           {group("Postacie", (item) => item.place === "Character")}
           {group("Ataki", (item) => item.place === "Attack")}
-          {group("Ubrania", (item) => item.place !== "Attack" && item.place !== "Character")}
+          {group("Motywy aplikacji", (item) => item.place === "Theme")}
+          {group("Ubrania", (item) => item.place !== "Attack" && item.place !== "Character" && item.place !== "Theme")}
         </Select>
         <Button look="secondary" onClick={add}>Dodaj</Button>
       </div>

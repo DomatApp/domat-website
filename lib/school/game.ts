@@ -1,7 +1,7 @@
 /** Karnet i Arena w panelu admina (EduBackend, Domain/Pass/GameContent.cs). Zasady sprawdza serwer przy zapisie. */
 
 export type QuestKind = "Practice" | "Review" | "Drill" | "Arena" | "MasterSkill" | "FinishTopic";
-export type RewardPlace = "Icing" | "Eyes" | "Mouth" | "Neck" | "Head" | "Title" | "Attack" | "Character";
+export type RewardPlace = "Icing" | "Eyes" | "Mouth" | "Neck" | "Head" | "Hair" | "Theme" | "Title" | "Attack" | "Character" | "Sprinkles";
 
 export interface Quest {
   kind: QuestKind;
@@ -17,6 +17,8 @@ export interface Reward {
   name: string;
   place: RewardPlace;
   color: string | null;
+  /** Ile posypki, tylko dla „Sprinkles”. */
+  amount?: number | null;
 }
 
 export interface Season {
@@ -25,6 +27,8 @@ export interface Season {
   startsOn: string;
   quests: Quest[];
   rewards: Reward[];
+  /** Posypka za każdy poziom, oprócz tej z nagród. */
+  sprinklesPerLevel: number;
 }
 
 export interface Attack {
@@ -55,6 +59,8 @@ export interface GameContent {
   /** Pierwszą mają wszyscy, pozostałe trzeba zdobyć w karnecie. */
   characters: Character[];
   seasons: Season[];
+  /** Które dodatki z kodu serwera już tu trafiły. Odsyłane bez zmian. */
+  revision: number;
 }
 
 export interface GameResponse {
@@ -73,6 +79,7 @@ export interface BalanceRow {
 }
 
 export const MAX_LEVEL = 20;
+export const MAX_SPRINKLES = 1000;
 
 /** Zadania, które serwer umie policzyć. Klucz: rodzaj i to, czy zadanie jest duże. */
 export const QUESTS: Record<string, { kind: QuestKind; isBig: boolean; label: string; hint: string; goal: number; points: number; ownTitle: boolean }> = {
@@ -88,13 +95,26 @@ export const QUESTS: Record<string, { kind: QuestKind; isBig: boolean; label: st
 export const questType = (quest: Quest) =>
   Object.values(QUESTS).find((type) => type.kind === quest.kind && type.isBig === quest.isBig)!;
 
-/** Rysunki, które ma aplikacja (DoMat, lib/widgets/domat_outfit.dart). Nowy wymaga nowej wersji aplikacji. */
+/** Rysunki, które ma aplikacja (DoMat, lib/widgets/domat_outfit.dart i lib/config/app_themes.dart). Nowy wymaga nowej wersji aplikacji. */
 export const DRAWINGS: { id: string; name: string; place: RewardPlace }[] = [
   { id: "okulary", name: "Ciemne okulary", place: "Eyes" },
   { id: "muszka", name: "Muszka", place: "Neck" },
   { id: "lancuch", name: "Złoty łańcuch", place: "Neck" },
   { id: "wasy", name: "Wąsy", place: "Mouth" },
   { id: "kapelusz", name: "Kapelusz szefa", place: "Head" },
+  { id: "kapelusz-czarny", name: "Czarny kapelusz", place: "Head" },
+  { id: "kapelusz-cekinowy", name: "Cekinowy kapelusz 2027", place: "Head" },
+  { id: "czapka-mikolaja", name: "Czapka Mikołaja", place: "Head" },
+  { id: "czapka-z-daszkiem", name: "Czapka z daszkiem", place: "Head" },
+  { id: "korona", name: "Korona", place: "Head" },
+  { id: "loki", name: "Loki", place: "Hair" },
+  { id: "irokez", name: "Irokez", place: "Hair" },
+  { id: "okulary-gwiazdki", name: "Okulary gwiazdki", place: "Eyes" },
+  { id: "motyw-sylwester-2027", name: "Motyw Sylwester 2027", place: "Theme" },
+  { id: "motyw-swiateczny", name: "Motyw świąteczny", place: "Theme" },
+  { id: "motyw-nocy", name: "Motyw nocy", place: "Theme" },
+  { id: "motyw-cukierni", name: "Motyw cukierni", place: "Theme" },
+  { id: "motyw-morski", name: "Motyw morski", place: "Theme" },
 ];
 
 /** Identyfikator z nazwy, inny niż wszystkie zajęte. Potem się nie zmienia, bo uczniowie mają go zapisany. */
