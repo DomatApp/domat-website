@@ -31,7 +31,7 @@ Ekrany `/szkola/*` i `/admin` (statystyki, szkoły i administratorzy) korzystaj�
 
 ## Test braków
 
-Strona główna i `/test`: wybór klasy, 10 zadań bez konta i diagnoza: wynik, paski dziedzin i braki. Przeglądarka pyta API bezpośrednio (`/api/gap-test`), bo limit prób liczy się po adresie IP. Klasy są w `lib/school/curriculum.ts`. Link do aplikacji ma `?test=<losowy numer testu>&poziom=<klasa>`, a aplikacja po zalogowaniu przenosi wynik na konto.
+Strona główna i `/test`: wybór klasy, 5 zadań bez konta i diagnoza: wynik, paski dziedzin i braki. Przeglądarka pyta API bezpośrednio (`/api/gap-test`), bo limit prób liczy się po adresie IP. Klasy są w `lib/school/curriculum.ts`. Link do aplikacji ma `?test=<losowy numer testu>&poziom=<klasa>`, a aplikacja po zalogowaniu przenosi wynik na konto.
 
 ## Learn More
 
