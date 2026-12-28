@@ -223,6 +223,8 @@ export interface AdminStats {
   schoolSessions?: SessionCounts;
   sessionBreakMinutes?: number;
   interactionsThisWeek: InteractionSummary;
+  /** Starszy serwer go nie podaje. */
+  interactionsLastWeek?: InteractionSummary;
   interactionsTotal: InteractionSummary;
 }
 

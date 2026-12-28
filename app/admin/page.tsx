@@ -196,7 +196,7 @@ function Stats({ data, growth, usage }: { data: AdminStats; growth: ReturnType<t
 
         <Card>
           <h2 className="text-lg font-extrabold text-white">Interakcje dla olimpiady</h2>
-          <Interactions week={data.interactionsThisWeek} total={data.interactionsTotal} />
+          <Interactions week={data.interactionsThisWeek} lastWeek={data.interactionsLastWeek} total={data.interactionsTotal} />
         </Card>
       </div>
     </>
@@ -212,7 +212,10 @@ function Row({ label, value }: { label: string; value: number }) {
   );
 }
 
-function Interactions({ week, total }: { week: InteractionSummary; total: InteractionSummary }) {
+function Interactions({ week, lastWeek, total }: { week: InteractionSummary; lastWeek?: InteractionSummary; total: InteractionSummary }) {
+  const columns: [string, InteractionSummary][] = [
+    ["Ten tydzień", week], ...(lastWeek ? [["Poprzedni", lastWeek] satisfies [string, InteractionSummary]] : []), ["Razem", total],
+  ];
   const rows: [string, keyof InteractionSummary][] = [
     ...(total.activeLearners === undefined ? [] : [
       ["Aktywni uczniowie", "activeLearners"], ["W tym z odpowiedzią", "answeringLearners"],
@@ -225,18 +228,18 @@ function Interactions({ week, total }: { week: InteractionSummary; total: Intera
     <>
       <table className="mt-4 w-full text-right text-sm tabular-nums text-slate-300">
         <thead className="text-xs text-slate-400">
-          <tr><th /><th className="pb-2 pl-2 font-semibold">Ten tydzień</th><th className="pb-2 pl-2 font-semibold">Razem</th></tr>
+          <tr><th />{columns.map(([title]) => <th key={title} scope="col" className="pb-2 pl-2 font-semibold">{title}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-white/5">
           {rows.map(([label, key]) => (
             <tr key={key}>
               <th scope="row" className="py-2 text-left font-normal">{label}</th>
-              <td className="py-2">{number(week[key] as number)}</td><td className="py-2">{number(total[key] as number)}</td>
+              {columns.map(([title, summary]) => <td key={title} className="py-2">{number(summary[key] as number)}</td>)}
             </tr>
           ))}
           <tr className="font-bold text-white">
             <th scope="row" className="py-2 text-left">Suma interakcji</th>
-            <td className="py-2">{number(week.total)}</td><td className="py-2">{number(total.total)}</td>
+            {columns.map(([title, summary]) => <td key={title} className="py-2">{number(summary.total)}</td>)}
           </tr>
         </tbody>
       </table>
