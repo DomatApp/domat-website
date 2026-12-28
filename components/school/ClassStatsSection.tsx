@@ -4,9 +4,11 @@ import React, { useState } from "react";
 import { Choice } from "@/components/admin/Choice";
 import { DayColumns } from "@/components/admin/DayColumns";
 import { departmentName } from "@/lib/school/curriculum";
-import { formatDay, formatLevel, formatPercent, students, tasks } from "@/lib/school/format";
-import type { ClassProgress, ClassStats } from "@/lib/school/types";
-import { Bar, Button, Card, Loading, Notice } from "./ui";
+import { formatLevel, formatPercent, students } from "@/lib/school/format";
+import type { ClassProgress, ClassStats, TopicState } from "@/lib/school/types";
+import { DepartmentRow, GradeWeeks } from "./ProgressParts";
+import { TopicProfile, type Profile } from "./TopicProfile";
+import { Button, Card, Loading, Notice } from "./ui";
 
 type Source = "all" | "own";
 
@@ -14,11 +16,10 @@ const SOURCES: [Source, string][] = [["all", "Cała nauka"], ["own", "Bez zadań
 const SHOWN = 5;
 
 const number = (value: number) => value.toLocaleString("pl-PL");
-const percent = (share: number) => Math.floor(100 * share);
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** To, co uczeń widzi w aplikacji na ekranie „Twoje postępy”, ale dla całej klasy. */
-export function ClassStatsSection({ data, error, retry }: { data: ClassStats | null; error: string | null; retry: () => void }) {
+export function ClassStatsSection({ data, grade, error, retry }: { data: ClassStats | null; grade: number; error: string | null; retry: () => void }) {
   const [source, setSource] = useState<Source>("all");
   return (
     <section className="mt-10">
@@ -30,13 +31,13 @@ export function ClassStatsSection({ data, error, retry }: { data: ClassStats | n
         {source === "all" ? "Wszystko, co uczniowie robią w aplikacji: zadania od Ciebie i własne ćwiczenia." : "Tylko to, co uczniowie sami wybierają w aplikacji."} Bez wyłączonych kont.
       </p>
       <div className="mt-4">
-        {data ? <Stats key={source} stats={data} source={source} retry={retry} /> : <Loading error={error} retry={retry} />}
+        {data ? <Stats key={source} stats={data} grade={grade} source={source} retry={retry} /> : <Loading error={error} retry={retry} />}
       </div>
     </section>
   );
 }
 
-function Stats({ stats, source, retry }: { stats: ClassStats; source: Source; retry: () => void }) {
+function Stats({ stats, grade, source, retry }: { stats: ClassStats; grade: number; source: Source; retry: () => void }) {
   const work = stats[source];
   const { progress } = work;
   const tiles = [
@@ -59,6 +60,20 @@ function Stats({ stats, source, retry }: { stats: ClassStats; source: Source; re
       <p className="mt-3 text-xs leading-relaxed text-slate-400">
         Poziom mówi, ile z 10 typowych zadań uczeń rozwiązałby teraz bez pomocy. To przypuszczenie algorytmu z jego odpowiedzi, a nie ocena.
       </p>
+
+      {progress && progress.learners > 0 && (
+        <>
+          <Card className="mt-4">
+            <h3 className="text-sm font-bold text-white">Profil klasy</h3>
+            <p className="mb-4 mt-1 text-xs text-slate-400">Przy temacie jest liczba uczniów. Kto nic z niego nie robił, liczy się do „nie wiadomo”.</p>
+            <TopicProfile profile={classProfile(progress, stats.students)} />
+          </Card>
+          <Card className="mt-4">
+            <h3 className="mb-4 text-sm font-bold text-white">Postęp klasy</h3>
+            <GradeWeeks departments={progress.departments} grade={grade} />
+          </Card>
+        </>
+      )}
 
       <div className="mt-4 gap-4 lg:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
         <Card>
@@ -95,9 +110,22 @@ function Stats({ stats, source, retry }: { stats: ClassStats; source: Source; re
   );
 }
 
+/** Temat jest w każdej grupie, w której jest choć jeden uczeń, a w „nie wiadomo” dopiero od połowy klasy. */
+function classProfile(progress: ClassProgress, everyone: number): Profile {
+  const topics = progress.departments.flatMap((department) => department.topics
+    .filter((topic) => topic.states && topic.progress !== null)
+    .map((topic) => ({ department: department.id, note: departmentName(department.name), name: topic.name, states: topic.states! })));
+  const group = (state: TopicState, silent = 0, least = 1) => topics
+    .map((topic) => ({ ...topic, count: (topic.states[state] ?? 0) + silent }))
+    .filter((topic) => topic.count >= least)
+    .sort((a, b) => b.count - a.count)
+    .map(({ department, name, note, count }) => ({ department, name, note, value: `${count} z ${everyone}` }));
+  return { weak: group("WEAK"), strong: group("STRONG"), unknown: group("UNKNOWN", everyone - progress.learners, everyone / 2) };
+}
+
 function Learning({ progress }: { progress: ClassProgress }) {
   const { growth } = progress;
-  const departments = progress.departments.filter((department) => department.history.length > 0 || department.progress);
+  const departments = progress.departments.filter((department) => department.history?.length || department.progress);
   const guesses = progress.departments
     .flatMap((department) => department.topics.map((topic) => ({ department: department.id, name: topic.name, prediction: topic.prediction })))
     .filter((topic) => topic.prediction !== null)
@@ -145,45 +173,10 @@ function Learning({ progress }: { progress: ClassProgress }) {
       <Box title="Działy">
         <p className="mb-4 text-xs text-slate-400">Średnia uczniów z co najmniej jednym zadaniem ({progress.learners}).</p>
         {departments.length === 0 ? <Empty>Uczniowie nie ćwiczyli jeszcze działów z tego poziomu.</Empty> : (
-          <div className="space-y-4">{departments.map((department) => <Department key={department.id} department={department} />)}</div>
+          <div className="space-y-4">{departments.map((department) => <DepartmentRow key={department.id} department={department} />)}</div>
         )}
       </Box>
     </>
-  );
-}
-
-function Department({ department }: { department: ClassProgress["departments"][number] }) {
-  const name = departmentName(department.name);
-  const share = department.progress ?? 0;
-  const top = Math.max(...department.history.map((week) => week.progress), 0.01);
-  const now = department.history.at(-1);
-  return (
-    <details>
-      <summary className="cursor-pointer text-sm text-slate-300">
-        <b className="text-white">{name}</b> · {percent(share)}%
-        <Bar className="mt-2" value={percent(share)} label={`Postęp: ${name}`} />
-      </summary>
-      {now && (
-        <>
-          <p className="mt-4 text-xs text-slate-400">Ile działu było opanowane na koniec tygodnia</p>
-          <ol className="mt-2 flex items-end gap-1">
-            {department.history.map((week) => (
-              <li key={week.week} className="min-w-0 flex-1 text-center text-[11px] text-slate-400" title={`zadania ${week.answered}, dobrze ${week.correct}`}>
-                <span className="font-bold text-white">{percent(week.progress)}%</span>
-                <span className="mx-auto mt-1 block w-full max-w-6 rounded-t bg-pink-600" style={{ height: 2 + (60 * week.progress) / top }} />
-                <span className="mt-1 block border-t border-white/10 pt-1">{week === now ? "teraz" : formatDay(week.week)}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-2 text-xs text-slate-400">W tym tygodniu: {tasks(now.answered)}, dobrze {now.correct}.</p>
-        </>
-      )}
-      <ul className="mt-4 space-y-2 text-sm text-slate-300">
-        {department.topics.filter((topic) => topic.progress !== null).map((topic) => (
-          <li key={topic.name} className="flex justify-between gap-4"><span>{topic.name}</span><b className="text-white">{percent(topic.progress!)}%</b></li>
-        ))}
-      </ul>
-    </details>
   );
 }
 
