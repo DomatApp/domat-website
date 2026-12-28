@@ -25,7 +25,7 @@ export function ArenaEditor({ draft, onChange }: { draft: GameContent; onChange:
             small look="secondary"
             onClick={() => onChange({
               ...draft,
-              characters: [...characters, { ...characters[0], id: newId("postac", characters.map((item) => item.id)), name: "Nowa postać", color: "#7C3AED", isForEveryone: false }],
+              characters: [...characters, { ...characters[0], id: newId("postac", characters.map((item) => item.id)), name: "Nowa postać", color: "#7C3AED", isForEveryone: false, noIcing: false, unfitIds: null }],
             })}
           >
             + Nowa postać
@@ -58,6 +58,10 @@ export function ArenaEditor({ draft, onChange }: { draft: GameContent; onChange:
                       {attacks.map((attack) => <option key={attack.id} value={attack.id} disabled={attack.id === item.ultraIds[1 - slot]}>{attack.name}</option>)}
                     </Select>
                   ))}
+                  <Select label="Polewy" value={item.noIcing ? "none" : "all"} onChange={(e) => setCharacter(index, { noIcing: e.target.value === "none" })}>
+                    <option value="all">Może nosić polewy</option>
+                    <option value="none">Żadna polewa nie pasuje</option>
+                  </Select>
                   {index > 0 && (
                     <Select label="Kto ją ma" value={item.isForEveryone ? "all" : "earned"} onChange={(e) => setCharacter(index, { isForEveryone: e.target.value === "all" })}>
                       <option value="earned">Trzeba ją zdobyć</option>
