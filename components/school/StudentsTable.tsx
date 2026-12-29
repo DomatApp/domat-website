@@ -140,7 +140,7 @@ export function StudentsTable({
 
       {opened && (
         <StudentModal
-          id={opened} own={own?.progress?.students.find((student) => student.student_id === opened)} note={notes[opened]} readOnly={data.archivedAt !== null} change={change}
+          id={opened} classId={data.id} grade={data.grade} own={own?.progress?.students.find((student) => student.student_id === opened)} note={notes[opened]} readOnly={data.archivedAt !== null} change={change}
           onClose={() => setOpened(null)}
           onNewPin={(card) => {
             setOpened(null);

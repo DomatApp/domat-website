@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Button } from "./ui";
+import type { ClassTopics } from "./TeacherTopics";
+import { Button, Notice } from "./ui";
 
 export interface ProfileTopic {
   /** Id działu; razem z nazwą wskazuje temat. */
@@ -26,15 +27,18 @@ const COLUMNS: { key: keyof Profile; title: string; about: string; empty: string
 const SHOWN = 6;
 
 /** Braki, mocne strony i tematy bez oceny: tak samo dla ucznia i dla klasy. */
-export function TopicProfile({ profile }: { profile: Profile }) {
+export function TopicProfile({ profile, topics }: { profile: Profile; topics?: ClassTopics }) {
   return (
-    <div className="grid gap-4 md:grid-cols-3">
-      {COLUMNS.map(({ key, ...column }) => <Column key={key} {...column} topics={profile[key]} />)}
-    </div>
+    <>
+      <div className="grid gap-4 md:grid-cols-3">
+        {COLUMNS.map(({ key, ...column }) => <Column key={key} {...column} topics={profile[key]} added={topics} />)}
+      </div>
+      {topics?.problem && <Notice tone="error" className="mt-4">{topics.problem}</Notice>}
+    </>
   );
 }
 
-function Column({ title, about, empty, look, topics }: Omit<(typeof COLUMNS)[number], "key"> & { topics: ProfileTopic[] }) {
+function Column({ title, about, empty, look, topics, added }: Omit<(typeof COLUMNS)[number], "key"> & { topics: ProfileTopic[]; added?: ClassTopics }) {
   const [all, setAll] = useState(false);
   return (
     <section className={`rounded-2xl border bg-white/5 p-4 ${look}`}>
@@ -44,7 +48,17 @@ function Column({ title, about, empty, look, topics }: Omit<(typeof COLUMNS)[num
         {(all ? topics : topics.slice(0, SHOWN)).map((topic) => (
           <li key={`${topic.department} ${topic.name}`} className="flex justify-between gap-3">
             <span className="text-white">{topic.name}<span className="block text-xs text-slate-400">{topic.note}</span></span>
-            {topic.value && <span className="shrink-0 text-xs text-slate-300">{topic.value}</span>}
+            <span className="flex shrink-0 flex-col items-end gap-1 text-xs text-slate-300">
+              {topic.value}
+              {added?.own && (added.has({ department: topic.department, topic: topic.name }) ? "Dodany" : (
+                <Button
+                  small look="secondary" disabled={added.busy} aria-label={`Dodaj temat ${topic.name}`}
+                  onClick={() => void added.add([{ department: topic.department, topic: topic.name }])}
+                >
+                  Dodaj
+                </Button>
+              ))}
+            </span>
           </li>
         ))}
       </ul>

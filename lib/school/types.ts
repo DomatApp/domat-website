@@ -436,3 +436,19 @@ export interface AccountDetails {
     isInForce: boolean;
   }[];
 }
+
+/** Temat z programu: nazwa jest niepowtarzalna tylko w swoim dziale. */
+export interface TopicChoice {
+  /** Identyfikator działu. */
+  department: string;
+  topic: string;
+}
+
+/** Temat dodany przez nauczyciela. Bez `studentId` dotyczy całej klasy. */
+export interface TeacherTopic {
+  id: string;
+  studentId: string | null;
+  departmentId: string;
+  department: string;
+  topic: string;
+}
