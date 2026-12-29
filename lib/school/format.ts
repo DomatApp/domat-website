@@ -4,6 +4,10 @@ export const formatDate = (value: string) =>
 export const formatDateTime = (value: string) =>
   new Date(value).toLocaleString("pl-PL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
+/** Jak `formatDateTime`, ale z rokiem i dla czasu UTC, który serwer podaje bez strefy (konta i nadania). */
+export const formatUtc = (value: string) =>
+  new Date(value.endsWith("Z") ? value : `${value}Z`).toLocaleString("pl-PL", { dateStyle: "medium", timeStyle: "short" });
+
 /** Ostatnia aktywność ucznia. */
 export const lastSeen = (value: string | null) => (value ? formatDateTime(value) : "jeszcze nie");
 

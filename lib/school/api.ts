@@ -117,7 +117,7 @@ export function useApi<T>(path: string | null) {
     };
   }, [reload]);
 
-  return { data, error, reload };
+  return { data, error, reload, setData };
 }
 
 /** Jedna akcja naraz: blokuje przycisk, a błąd zamienia na komunikat. */
