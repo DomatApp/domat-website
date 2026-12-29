@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { downloadCsv } from "@/lib/school/csv";
 import { formatDuration, formatLevel, formatPercent, lastSeen, plural, tasks } from "@/lib/school/format";
 import { useNotes } from "@/lib/school/notes";
-import type { ClassDashboard, ClassWork, StudentCard, StudentRow } from "@/lib/school/types";
+import type { ClassDashboard, ClassStats, StudentCard, StudentRow } from "@/lib/school/types";
 import { StudentModal } from "./StudentModal";
 import { Bar, Button, Pill } from "./ui";
 
@@ -16,8 +16,8 @@ const FILTERS: [label: string, matches: (student: StudentRow) => boolean][] = [
 
 /** Tabela „kto, ile, jak”. */
 export function StudentsTable({
-  data, own, change, onNewPin,
-}: { data: ClassDashboard; own?: ClassWork; change: (work: () => Promise<unknown>) => Promise<void>; onNewPin: (card: StudentCard) => void }) {
+  data, stats, change, onNewPin,
+}: { data: ClassDashboard; stats: ClassStats | null; change: (work: () => Promise<unknown>) => Promise<void>; onNewPin: (card: StudentCard) => void }) {
   const [filter, setFilter] = useState(0);
   const [search, setSearch] = useState("");
   const [opened, setOpened] = useState<string | null>(null);
@@ -25,6 +25,8 @@ export function StudentsTable({
   const wanted = search.trim().toLowerCase();
   const shown = data.students.filter((student) => FILTERS[filter][1](student) && student.alias.toLowerCase().includes(wanted));
   const assigned = data.assignments.length;
+  const own = stats?.own;
+  const gainedBy = (id: string) => stats?.all.progress && (stats.all.progress.students.find((student) => student.student_id === id)?.gained ?? 0);
   const levelOf = (id: string) => own?.progress?.students.find((student) => student.student_id === id)?.level ?? null;
   const ownTasks = (id: string) => own?.students.find((student) => student.id === id)?.answered ?? 0;
 
@@ -37,10 +39,10 @@ export function StudentsTable({
             small look="secondary"
             onClick={() =>
               downloadCsv(`${data.name} wyniki`, [
-                ["Alias", "Ukończone", "Zadane", "Próby", "Skuteczność %", "Poziom z własnej nauki (z 10)", "Własne zadania", "Czas (min)", "Ostatnia aktywność"],
+                ["Alias", "Ukończone", "Zadane", "Próby", "Skuteczność %", "Poziom z własnej nauki (z 10)", "Własne zadania", "Umiejętności opanowane w 30 dni", "Czas (min)", "Ostatnia aktywność"],
                 ...shown.map((student) => [
                   student.alias, student.completed, assigned, student.attempts, student.effectiveness ?? "",
-                  levelOf(student.id) === null ? "" : formatLevel(levelOf(student.id)!), own ? ownTasks(student.id) : "",
+                  levelOf(student.id) === null ? "" : formatLevel(levelOf(student.id)!), own ? ownTasks(student.id) : "", gainedBy(student.id) ?? "",
                   Math.round(student.durationSeconds / 60), student.lastActiveAt ? lastSeen(student.lastActiveAt) : "",
                 ]),
               ])
@@ -52,7 +54,7 @@ export function StudentsTable({
       </div>
 
       {data.students.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-400">Klasa jest pusta. Wybierz „Dodaj uczniów”, i podaj numery z dziennika.</p>
+        <p className="mt-3 text-sm text-slate-400">Klasa jest pusta. Wybierz „Dodaj uczniów” i podaj numery z dziennika.</p>
       ) : (
         <>
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -75,11 +77,11 @@ export function StudentsTable({
           </div>
 
           <div className="mt-4 overflow-x-auto rounded-3xl border border-white/10 bg-slate-900/70">
-            <table className="w-full min-w-[1000px] text-left text-sm">
+            <table className="w-full min-w-[1120px] text-left text-sm">
               <thead className="border-b border-white/15 text-xs uppercase tracking-wider text-slate-400">
                 <tr>
                   <th className="p-4">Alias</th><th className="p-4">Moja notatka</th><th className="p-4">Ukończone</th>
-                  <th className="p-4">Skuteczność</th><th className="p-4">Poziom z własnej nauki</th><th className="p-4">Czas</th><th className="p-4">Ostatnia aktywność</th>
+                  <th className="p-4">Skuteczność</th><th className="p-4">Poziom z własnej nauki</th><th className="p-4">Nowe umiejętności w 30 dni</th><th className="p-4">Czas</th><th className="p-4">Ostatnia aktywność</th>
                 </tr>
               </thead>
               <tbody>
@@ -88,6 +90,7 @@ export function StudentsTable({
                     <td className="p-4">
                       <button type="button" onClick={() => setOpened(student.id)} className="font-bold text-white underline decoration-white/30 underline-offset-4 hover:decoration-pink-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-400">
                         {student.alias}
+                        <span className="block text-xs font-normal text-slate-400">Zobacz profil</span>
                       </button>
                       <span className="ml-2 inline-flex gap-1">
                         {!student.isActive && <Pill>Wyłączony</Pill>}
@@ -118,7 +121,10 @@ export function StudentsTable({
                         </>
                       )}
                     </td>
-                    <td className="p-4 text-slate-200">{formatDuration(student.durationSeconds)}</td>
+                    <td className="p-4 text-slate-200">
+                      {!student.isActive || gainedBy(student.id) == null ? "–" : `+${gainedBy(student.id)}`}
+                    </td>
+                    <td className="whitespace-nowrap p-4 text-slate-200">{formatDuration(student.durationSeconds)}</td>
                     <td className="p-4 text-slate-300">{lastSeen(student.lastActiveAt)}</td>
                   </tr>
                 ))}
@@ -127,7 +133,7 @@ export function StudentsTable({
             {shown.length === 0 && <p className="p-8 text-center text-sm text-slate-400">Nikt nie pasuje do filtra.</p>}
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
-            Skuteczność i czas dotyczą zadań od Ciebie. Poziom z własnej nauki je pomija: mówi, ile z 10 typowych zadań z materiału klasy {data.grade} uczeń rozwiązałby teraz bez pomocy, sądząc po tym, co sam ćwiczył w aplikacji. To przypuszczenie algorytmu, a nie ocena. Każdy uczeń dostaje pytania o innej trudności, więc umiejętności lepiej porównać w postępie po kliknięciu aliasu. Alias to klasa i numer z dziennika. Uczniowie są w kolejności z dziennika, a ich imion nie zapisujemy. Notatki przy aliasach zostają tylko w tej przeglądarce: nie wysyłamy ich na serwer i nie ma ich w pliku CSV.
+            Skuteczność i czas dotyczą zadań od Ciebie. Poziom z własnej nauki je pomija: mówi, ile z 10 typowych zadań z materiału klasy {data.grade} uczeń rozwiązałby teraz bez pomocy, sądząc po tym, co sam ćwiczył w aplikacji. To przypuszczenie algorytmu, a nie ocena. Nowe umiejętności to te opanowane w ostatnich 30 dniach, także na zadaniach od Ciebie. Każdy uczeń dostaje pytania o innej trudności, więc umiejętności lepiej porównać w profilu po kliknięciu aliasu. Alias to klasa i numer z dziennika. Uczniowie są w kolejności z dziennika, a ich imion nie zapisujemy. Notatki przy aliasach zostają tylko w tej przeglądarce: nie wysyłamy ich na serwer i nie ma ich w pliku CSV.
           </p>
         </>
       )}

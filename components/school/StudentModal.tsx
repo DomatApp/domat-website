@@ -5,11 +5,13 @@ import { api, messageOf, useApi } from "@/lib/school/api";
 import { departmentName } from "@/lib/school/curriculum";
 import { formatDateTime, formatDuration, formatLevel, formatPercent, lastSeen, plural } from "@/lib/school/format";
 import { forgetNotes } from "@/lib/school/notes";
-import type { ClassProgress, GradeProgress, StudentCard, StudentDetails } from "@/lib/school/types";
+import type { ClassProgress, GradeProgress, StudentCard, StudentDetails, TopicState } from "@/lib/school/types";
 import { TaskReviewList } from "./TaskReviewList";
-import { Bar, Button, Confirm, Loading, Modal, Notice } from "./ui";
+import { DepartmentRow, GradeWeeks } from "./ProgressParts";
+import { TopicProfile, type Profile } from "./TopicProfile";
+import { Button, Confirm, Loading, Modal, Notice } from "./ui";
 
-/** Jeden uczeń: konto, postęp w działach i podejścia do zadań. */
+/** Jeden uczeń: konto, profil, postęp i podejścia do zadań. */
 export function StudentModal({
   id, own, note, readOnly, change, onClose, onNewPin,
 }: {
@@ -49,11 +51,10 @@ export function StudentModal({
           </div>
           {problem && <Notice tone="error" className="mt-4">{problem}</Notice>}
 
+          <StudentProfile id={id} />
+
           <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-400">Własna nauka, bez zadań od Ciebie</h3>
           <OwnLearning own={own} />
-
-          <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-400">Postęp w działach z całej nauki</h3>
-          <StudentProgress id={id} />
 
           <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-slate-400">Podejścia</h3>
           {data.attempts.length === 0 ? (
@@ -133,27 +134,44 @@ function OwnLearning({ own }: { own?: ClassProgress["students"][number] }) {
   );
 }
 
+const TITLE = "mt-6 text-sm font-bold uppercase tracking-wider text-slate-400";
+
 /** Liczy go algorytm z całej nauki ucznia: z zadań od nauczyciela i z własnych ćwiczeń. */
-function StudentProgress({ id }: { id: string }) {
+function StudentProfile({ id }: { id: string }) {
   const { data, error, reload } = useApi<GradeProgress>(`school/students/${id}/progress`);
   if (!data) return <Loading error={error} retry={reload} />;
   const started = data.departments.filter((department) => department.progress);
-  if (started.length === 0) return <p className="mt-3 text-sm text-slate-400">Uczeń nie opanował jeszcze żadnej umiejętności.</p>;
   return (
-    <div className="mt-3 space-y-3">
-      {started.map((department) => (
-        <details key={department.id} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-          <summary className="cursor-pointer text-sm text-slate-300">
-            <b className="text-white">{departmentName(department.name)}</b> · {percent(department.progress!)}%
-            <Bar className="mt-2" value={percent(department.progress!)} label={`Postęp: ${departmentName(department.name)}`} />
-          </summary>
-          <ul className="mt-4 space-y-2 text-sm text-slate-300">
-            {department.topics.filter((topic) => topic.progress !== null).map((topic) => (
-              <li key={topic.name} className="flex justify-between gap-4"><span>{topic.name}</span><b className="text-white">{percent(topic.progress!)}%</b></li>
-            ))}
-          </ul>
-        </details>
-      ))}
-    </div>
+    <>
+      {data.departments.some((department) => department.topics.some((topic) => topic.state)) && (
+        <>
+          <h3 className={TITLE}>Profil ucznia</h3>
+          <div className="mt-3"><TopicProfile profile={profileOf(data)} /></div>
+        </>
+      )}
+
+      <h3 className={TITLE}>Postęp</h3>
+      {data.growth && (
+        <p className="mt-3 text-sm text-slate-300">
+          Umiejętności opanowane w ostatnich {data.growth.days} dniach: <b className="text-white">{data.growth.gained}</b>, w tym po wcześniejszych błędach: <b className="text-white">{data.growth.learned}</b>.
+        </p>
+      )}
+      <div className="mt-3"><GradeWeeks departments={data.departments} grade={data.grade} /></div>
+      {started.length > 0 && <div className="mt-6 space-y-4">{started.map((department) => <DepartmentRow key={department.id} department={department} />)}</div>}
+    </>
   );
+}
+
+function profileOf(data: GradeProgress): Profile {
+  const topics = data.departments.flatMap((department) => department.topics.map((topic) => ({ ...topic, department: department.id, note: departmentName(department.name) })));
+  const group = (state: TopicState) => topics.filter((topic) => topic.state === state);
+  const weak = group("WEAK").map(({ department, name, note }) => ({ department, name, note }));
+  // Braki z niższych klas nie mają swojego tematu w tej klasie, więc bierzemy je z ostatnich błędów.
+  const earlier = data.gaps.filter((gap) => gap.grade < data.grade && !topics.some((topic) => topic.department === gap.department && topic.name === gap.topic));
+  return {
+    weak: [...weak, ...[...new Map(earlier.map((gap) => [`${gap.department} ${gap.topic}`, gap])).values()].map((gap) => ({ department: gap.department, name: gap.topic, note: `ostatnio błąd, materiał klasy ${gap.grade}` }))],
+    strong: group("STRONG").map(({ department, name, note }) => ({ department, name, note })),
+    unknown: group("UNKNOWN").sort((a, b) => (b.answers ?? 0) - (a.answers ?? 0))
+      .map(({ department, name, note, answers }) => ({ department, name, note, value: answers ? `${answers} odp.` : "bez zadań" })),
+  };
 }

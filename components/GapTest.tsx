@@ -93,7 +93,7 @@ export function GapTest({ apiUrl, titleTag: Title = "h2" }: { apiUrl: string; ti
         <Donut size="mx-auto h-24 w-24 sm:h-32 sm:w-32" look={busy ? [0, -7] : [0, 5]} />
         <p className="mt-3 text-sm font-bold text-pink-300">Ja mam jedną dziurę. A Ty?</p>
         <Title className="mt-1 text-3xl font-extrabold text-white">Sprawdź swoją wiedzę</Title>
-        <p className="mt-2 text-slate-300">10 krótkich zadań z matematyki, bez konta. Od razu zobaczysz, od czego zacząć powtórkę.</p>
+        <p className="mt-2 text-slate-300">5 krótkich zadań z matematyki, bez konta. Od razu zobaczysz, od czego zacząć powtórkę.</p>
         <p id="gap-test-grade" className="mt-6 text-lg font-bold text-white">W której klasie jesteś?</p>
         <div role="group" aria-labelledby="gap-test-grade" className="mt-3 flex justify-center gap-2 sm:gap-3">
           {GRADES.map((grade) => (
@@ -200,10 +200,11 @@ function Result({
       </ul>
 
       {gaps.length === 0 ? (
-        <p className="mt-4 text-center text-slate-300">Podstawy, które sprawdził test, są w porządku. W aplikacji możesz przejść do trudniejszych zadań.</p>
+        <p className="mt-4 text-center text-slate-300">{test.total} zadań to szybkie sprawdzenie. Aplikacja poszuka dokładniej i da Ci trudniejsze zadania.</p>
       ) : (
         <>
           <p className="mt-7 text-center text-xl font-extrabold text-white">Od tego zacznij</p>
+          <p className="mt-1 text-center text-sm text-slate-300">To wskazówka po jednym zadaniu na umiejętność. Aplikacja sprawdzi ją dokładniej.</p>
           <ol className="mt-3 divide-y divide-white/10 overflow-hidden rounded-3xl bg-[#241C3F]">
             {gaps.map((gap, index) => (
               <li key={gap.name} className="flex gap-4 p-4">
@@ -218,7 +219,7 @@ function Result({
           </ol>
         </>
       )}
-      {known.length > 0 && <p className="mt-5 text-sm leading-relaxed text-slate-300"><b className="text-emerald-300">To już umiesz:</b> {known.join(", ")}.</p>}
+      {known.length > 0 && <p className="mt-5 text-sm leading-relaxed text-slate-300"><b className="text-emerald-300">Tu poszło Ci dobrze:</b> {known.join(", ")}.</p>}
       <a
         href={`${APP_URL}?test=${test.id}&poziom=${test.grade}`}
         className={`domat-button domat-pulse mt-6 flex items-center justify-center rounded-2xl px-5 py-4 text-center text-lg font-extrabold text-white transition hover:opacity-90 ${FOCUS}`}
@@ -227,7 +228,6 @@ function Result({
       </a>
       <p className="mt-3 text-center text-sm text-slate-300">DoMat zacznie od wyniku tego testu i dobierze do niego zadania.</p>
       <p className="mt-4 text-xs leading-relaxed text-slate-400">
-        To szybki test, po jednym zadaniu na umiejętność, więc pojedyncza pomyłka też może tu trafić. Aplikacja sprawdzi to dokładniej.
         Wynik czeka na konto 2 dni, potem go usuwamy. Jeśli nie masz 16 lat, konto załóż za zgodą rodzica.
       </p>
       <Button look="quiet" small className="mt-3 w-full" onClick={onRestart}>Zrób test jeszcze raz</Button>

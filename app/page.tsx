@@ -23,8 +23,8 @@ interface PartnerItem {
 const TEAM: TeamMember[] = [
   {
     name: "Szymon Tokarski",
-    role: "Lider  & Programista",
-    bio: "Odpowiada za wizję rozwoju platformy, współpracę ze szkołami i partnerami ",
+    role: "Lider & Programista",
+    bio: "Odpowiada za wizję rozwoju platformy, współpracę ze szkołami i partnerami",
     photoUrl: "/team/tokarski.jpeg", // Podmień na np. "/team/jan-kowalski.jpg"
     initials: "ST",
   },
@@ -45,14 +45,14 @@ const TEAM: TeamMember[] = [
 
   {
     name: "Michał Bobrek",
-    role: "Współzałozyciel  & Projektant",
-    bio: "Dba o wygląd aplikacji i marki Domat",
+    role: "Współzałożyciel & Projektant",
+    bio: "Dba o wygląd aplikacji i marki DoMat",
     photoUrl: "/team/bobrek.jpeg", // Podmień na np. "/team/piotr-wisniewski.jpg"
     initials: "MB",
   },
   {
-    name: "",
-    role: "Zespół domat",
+    name: "Zespół DoMat",
+    role: "",
     bio: "",
     photoUrl: "/domat.png", // Podmień na np. "/team/piotr-wisniewski.jpg"
     initials: "",
@@ -68,15 +68,15 @@ const TEAM: TeamMember[] = [
 
 const PARTNERS: PartnerItem[] = [
   {
-    name: "Liceum Ogólnokształcące im. Jana Pawła 2 w Złotoryi",
+    name: "Liceum Ogólnokształcące im. Jana Pawła II w Złotoryi",
     description:
       "Wsparcie merytoryczne, konsultacje dydaktyczne oraz współtworzenie standardów nowoczesnej edukacji matematycznej.",
     logoUrl: "", // Podmień na np. "/partners/partner-edu.png"
   },
   {
-    name: "Zwolnieni z teorii",
+    name: "Zwolnieni z Teorii",
     description:
-      "Nasz projekt jest realizowany w ramach olimpiady Zwolnieni z teorii.",
+      "Nasz projekt jest realizowany w ramach olimpiady Zwolnieni z Teorii.",
     logoUrl: "", // Podmień na np. "/partners/partner-tech.png"
   },
   {
@@ -253,7 +253,7 @@ export default function HomePage() {
                 </h3>
                 <p className="mt-2 text-sm text-slate-300 max-w-2xl">
                   Przygotowaliśmy zestaw dedykowanych narzędzi, które pomagają
-                  diagnozować klasy, udostępniają interaktywne zadania oraz monitorojuą postępy
+                  diagnozować klasy, udostępniają interaktywne zadania oraz monitorują postępy
                   uczniów w jednym miejscu.
                 </p>
               </div>
@@ -369,22 +369,18 @@ export default function HomePage() {
                   className="flex flex-col items-center text-center rounded-3xl border border-white/10 bg-slate-900/60 p-8 hover:border-blue-500/40 transition"
                 >
                   {/* Miejsce na logo partnera */}
-                  <div className="flex h-24 w-full max-w-[220px] items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] px-4">
-                    {partner.logoUrl ? (
+                  {partner.logoUrl && (
+                    <div className="mb-6 flex h-24 w-full max-w-[220px] items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] px-4">
                       <img
                         src={partner.logoUrl}
                         alt={`Logo ${partner.name}`}
                         className="max-h-16 w-auto object-contain"
                       />
-                    ) : (
-                      <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        Logo Partnera
-                      </span>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
                   {/* Nazwa partnera pod logiem */}
-                  <h3 className="mt-6 text-lg font-extrabold text-white">
+                  <h3 className="text-lg font-extrabold text-white">
                     {partner.name}
                   </h3>
 

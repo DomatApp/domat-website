@@ -5,7 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { API_URL } from "@/lib/school/session";
 
 const title = "Test braków z matematyki dla klas 4–8";
-const description = "Wybierz klasę, rozwiąż 10 krótkich zadań i od razu zobacz, od czego zacząć powtórkę. Bez zakładania konta.";
+const description = "Wybierz klasę, rozwiąż 5 krótkich zadań i od razu zobacz, od czego zacząć powtórkę. Bez zakładania konta.";
 
 export const metadata: Metadata = {
   title,
