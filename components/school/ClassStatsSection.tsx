@@ -7,6 +7,7 @@ import { departmentName } from "@/lib/school/curriculum";
 import { formatLevel, formatPercent, students } from "@/lib/school/format";
 import type { ClassProgress, ClassStats, TopicState } from "@/lib/school/types";
 import { DepartmentRow, GradeWeeks } from "./ProgressParts";
+import type { ClassTopics } from "./TeacherTopics";
 import { TopicProfile, type Profile } from "./TopicProfile";
 import { Button, Card, Loading, Notice } from "./ui";
 
@@ -19,7 +20,9 @@ const number = (value: number) => value.toLocaleString("pl-PL");
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** To, co uczeń widzi w aplikacji na ekranie „Twoje postępy”, ale dla całej klasy. */
-export function ClassStatsSection({ data, grade, error, retry }: { data: ClassStats | null; grade: number; error: string | null; retry: () => void }) {
+export function ClassStatsSection({
+  data, grade, error, retry, topics,
+}: { data: ClassStats | null; grade: number; error: string | null; retry: () => void; topics?: ClassTopics }) {
   const [source, setSource] = useState<Source>("all");
   return (
     <section className="mt-10">
@@ -31,13 +34,15 @@ export function ClassStatsSection({ data, grade, error, retry }: { data: ClassSt
         {source === "all" ? "Wszystko, co uczniowie robią w aplikacji: zadania od Ciebie i własne ćwiczenia." : "Tylko to, co uczniowie sami wybierają w aplikacji."} Bez wyłączonych kont.
       </p>
       <div className="mt-4">
-        {data ? <Stats key={source} stats={data} grade={grade} source={source} retry={retry} /> : <Loading error={error} retry={retry} />}
+        {data ? <Stats key={source} stats={data} grade={grade} source={source} retry={retry} topics={topics} /> : <Loading error={error} retry={retry} />}
       </div>
     </section>
   );
 }
 
-function Stats({ stats, grade, source, retry }: { stats: ClassStats; grade: number; source: Source; retry: () => void }) {
+function Stats({
+  stats, grade, source, retry, topics,
+}: { stats: ClassStats; grade: number; source: Source; retry: () => void; topics?: ClassTopics }) {
   const work = stats[source];
   const { progress } = work;
   const tiles = [
@@ -66,7 +71,7 @@ function Stats({ stats, grade, source, retry }: { stats: ClassStats; grade: numb
           <Card className="mt-4">
             <h3 className="text-sm font-bold text-white">Profil klasy</h3>
             <p className="mb-4 mt-1 text-xs text-slate-400">Przy temacie jest liczba uczniów. Kto nic z niego nie robił, liczy się do „nie wiadomo”.</p>
-            <TopicProfile profile={classProfile(progress, stats.students)} />
+            <TopicProfile profile={classProfile(progress, stats.students)} topics={topics} />
           </Card>
           <Card className="mt-4">
             <h3 className="mb-4 text-sm font-bold text-white">Postęp klasy</h3>

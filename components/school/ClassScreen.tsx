@@ -12,6 +12,7 @@ import { ClassStatsSection } from "./ClassStatsSection";
 import { PinCards } from "./PinCards";
 import { Shell } from "./Shell";
 import { StudentsTable } from "./StudentsTable";
+import { TeacherTopics, useTeacherTopics } from "./TeacherTopics";
 import { Button, Confirm, CopyButton, Loading, Notice } from "./ui";
 
 type Dialog = "students" | "assignment" | "live" | "archive" | "delete" | null;
@@ -21,6 +22,7 @@ export function ClassScreen({ id }: { id: string }) {
   const { data, error, reload } = useApi<ClassDashboard>(`school/classes/${encodeURIComponent(id)}`);
   // Osobno, bo model liczy je dłużej niż resztę ekranu.
   const stats = useApi<ClassStats>(`school/classes/${encodeURIComponent(id)}/stats`);
+  const topics = useTeacherTopics(id);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [cards, setCards] = useState<StudentCard[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -116,7 +118,12 @@ export function ClassScreen({ id }: { id: string }) {
         )}
       </section>
 
-      <ClassStatsSection data={stats.data} grade={data.grade} error={stats.error} retry={stats.reload} />
+      <section className="mt-10">
+        <h2 className="text-xl font-extrabold text-white">Tematy dla całej klasy</h2>
+        <TeacherTopics topics={topics} grade={data.grade} readOnly={data.archivedAt !== null} />
+      </section>
+
+      <ClassStatsSection data={stats.data} grade={data.grade} error={stats.error} retry={stats.reload} topics={data.archivedAt ? undefined : topics} />
 
       <StudentsTable data={data} stats={stats.data} change={change} onNewPin={(card) => setCards([card])} />
 
