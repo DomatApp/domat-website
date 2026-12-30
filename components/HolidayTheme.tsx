@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 
 /**
  * Motywy sezonowe strony: świąteczny (śnieg, lampki, zaspa i czapka Mikołaja),
- * a od NEW_YEAR_FIRST_DAY sylwestrowy (fajerwerki, konfetti, lampki i czapeczka).
+ * a od NEW_YEAR_FIRST_DAY sylwestrowy (fajerwerki, konfetti, rok z iskier i czapeczka).
  *
  * Wyłączenie dla wszystkich: ustaw HOLIDAY_AVAILABLE na false.
  * Bez tego motyw sam znika po dniu HOLIDAY_LAST_DAY (za rok zmień obie daty).
@@ -103,16 +104,49 @@ export function HolidayParticles() {
   );
 }
 
-const LIGHTS = {
-  christmas: { wire: "#2E7D4F", bulbs: ["#FF4D5E", "#FFC93C", "#3DDC84", "#38B6FF"] },
-  newYear: { wire: "#A67C1E", bulbs: ["#FFC93C", "#FF5C8A", "#FFE9A8", "#B98CFF"] },
-};
+const YEAR = [
+  ".###. .###. .###. #####",
+  "#...# #...# #...# ....#",
+  "....# #...# ....# ...#.",
+  "...#. #...# ...#. ..#..",
+  "..#.. #...# ..#.. ..#..",
+  ".#... #...# .#... .#...",
+  "##### .###. ##### .#...",
+];
+
+/** Na górze strony iskry co jakiś czas wybuchają i układają się w rok 2027. */
+export function HolidayYear() {
+  const isHome = usePathname() === "/";
+  if (useSeason() !== "newYear") return null;
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="-12 -4 24 8"
+      overflow="visible"
+      // Większy tylko na stronie głównej, bo gdzie indziej nad nagłówkiem jest mniej miejsca.
+      className={`pointer-events-none absolute inset-x-0 top-[72px] -z-10 mx-auto h-9 ${isHome ? "sm:top-[82px] sm:h-[72px]" : ""}`}
+    >
+      <g className="holiday-year">
+        {YEAR.flatMap((row, y) =>
+          [...row].map((dot, x) =>
+            dot === "#" ? (
+              <g key={`${x} ${y}`} fill={PARTY[(x + y) % PARTY.length]}>
+                <circle cx={x - 11} cy={y - 3} r="0.6" opacity="0.25" />
+                <circle cx={x - 11} cy={y - 3} r="0.36" />
+              </g>
+            ) : null
+          )
+        )}
+      </g>
+    </svg>
+  );
+}
+
+const BULBS = ["#FF4D5E", "#FFC93C", "#3DDC84", "#38B6FF"];
 
 /** Lampki zwisające spod górnego paska. */
 export function HolidayLights() {
-  const season = useSeason();
-  if (!season) return null;
-  const { wire, bulbs } = LIGHTS[season];
+  if (useSeason() !== "christmas") return null;
   return (
     <svg
       aria-hidden="true"
@@ -120,9 +154,9 @@ export function HolidayLights() {
     >
       <defs>
         <pattern id="holiday-lights" width="160" height="28" patternUnits="userSpaceOnUse">
-          <path d="M0 1 Q80 23 160 1" fill="none" stroke={wire} strokeWidth="2" />
-          {bulbs.map((color, i) => {
-            const f = (i + 0.5) / bulbs.length;
+          <path d="M0 1 Q80 23 160 1" fill="none" stroke="#2E7D4F" strokeWidth="2" />
+          {BULBS.map((color, i) => {
+            const f = (i + 0.5) / BULBS.length;
             const cx = f * 160;
             const cy = 1 + 44 * f * (1 - f) + 5;
             return (

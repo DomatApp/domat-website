@@ -97,11 +97,33 @@ html {
     opacity: 0;
     animation: holiday-burst 8.5s ease-out infinite;
   }
+
+  .holiday-year {
+    animation: holiday-year 12s ease-out infinite;
+  }
 }
 
 @keyframes holiday-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes holiday-year {
+  from,
+  8% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  15%,
+  70% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  80%,
+  to {
+    transform: translateY(1.5px);
+    opacity: 0;
   }
 }
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
-import { HolidayParticles } from "@/components/HolidayTheme";
+import { HolidayParticles, HolidayYear } from "@/components/HolidayTheme";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -125,6 +125,7 @@ export default function RootLayout({
       >
         {children}
         <HolidayParticles />
+        <HolidayYear />
       </body>
     </html>
   );
