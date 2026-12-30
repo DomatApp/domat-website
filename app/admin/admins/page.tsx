@@ -17,7 +17,7 @@ export default function AdminsPage() {
     <AdminShell>
       <h1 className="text-3xl font-extrabold text-white">Administratorzy</h1>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
-        Admin widzi statystyki i zarządza szkołami. Rolę admina nadaje i odbiera tylko SuperAdmin.
+        Admin może w panelu wszystko, także zmieniać karnet i sklep oraz banować i usuwać konta uczniów. Tylko SuperAdmin nadaje i odbiera rolę admina.
       </p>
 
       <Card className="mt-8">
