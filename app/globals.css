@@ -66,17 +66,58 @@ html {
   }
 }
 
-/* Śnieg z motywu świątecznego (components/HolidayTheme.tsx). */
+/* Śnieg, konfetti i fajerwerki z motywów sezonowych (components/HolidayTheme.tsx). */
 .holiday-flake {
   position: absolute;
-  border-radius: 9999px;
-  background: #fff;
+}
+
+.holiday-confetti {
+  display: block;
+  width: 250%;
+  height: 140%;
+  border-radius: 1px;
+}
+
+.holiday-burst {
+  position: absolute;
+  opacity: 0.45;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .holiday-flake {
     top: 0 !important;
     animation: holiday-fall linear infinite;
+  }
+
+  .holiday-confetti {
+    animation: holiday-spin 6s linear infinite;
+  }
+
+  .holiday-burst {
+    opacity: 0;
+    animation: holiday-burst 8.5s ease-out infinite;
+  }
+}
+
+@keyframes holiday-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes holiday-burst {
+  from {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  4%,
+  12% {
+    opacity: 0.85;
+  }
+  28%,
+  to {
+    transform: scale(1);
+    opacity: 0;
   }
 }
 

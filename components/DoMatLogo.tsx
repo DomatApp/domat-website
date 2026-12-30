@@ -1,5 +1,5 @@
 import React from "react";
-import { SantaHat } from "./HolidayTheme";
+import { HolidayHat } from "./HolidayTheme";
 
 interface DoMatLogoProps {
   variant?: "full" | "icon";
@@ -84,7 +84,7 @@ export const DoMatLogo: React.FC<DoMatLogoProps> = ({
         <circle cx="67" cy="66" r="7.5" />
         <circle cx="133" cy="66" r="7.5" />
       </g>
-      <SantaHat />
+      <HolidayHat />
     </svg>
   );
 

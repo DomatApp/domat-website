@@ -3,26 +3,29 @@
 import React, { useSyncExternalStore } from "react";
 
 /**
- * Motyw świąteczny strony, taki jak w aplikacji: śnieg, lampki, zaspa i czapka.
+ * Motywy sezonowe strony: świąteczny (śnieg, lampki, zaspa i czapka Mikołaja),
+ * a od NEW_YEAR_FIRST_DAY sylwestrowy (fajerwerki, konfetti, lampki i czapeczka).
  *
  * Wyłączenie dla wszystkich: ustaw HOLIDAY_AVAILABLE na false.
- * Bez tego motyw sam znika po dniu HOLIDAY_LAST_DAY (za rok zmień datę).
+ * Bez tego motyw sam znika po dniu HOLIDAY_LAST_DAY (za rok zmień obie daty).
  */
 const HOLIDAY_AVAILABLE: boolean = true;
+const NEW_YEAR_FIRST_DAY = { year: 2027, month: 1, day: 1 };
 const HOLIDAY_LAST_DAY = { year: 2027, month: 1, day: 6 };
 
+type Season = "christmas" | "newYear" | null;
+
 const subscribe = () => () => {};
-const isHoliday = () =>
-  HOLIDAY_AVAILABLE &&
-  new Date() <
-    new Date(
-      HOLIDAY_LAST_DAY.year,
-      HOLIDAY_LAST_DAY.month - 1,
-      HOLIDAY_LAST_DAY.day + 1
-    );
+const seasonNow = (): Season => {
+  const now = new Date();
+  const { year, month, day } = HOLIDAY_LAST_DAY;
+  if (!HOLIDAY_AVAILABLE || now >= new Date(year, month - 1, day + 1)) return null;
+  const first = NEW_YEAR_FIRST_DAY;
+  return now < new Date(first.year, first.month - 1, first.day) ? "christmas" : "newYear";
+};
 
 /** Datę sprawdza przeglądarka, bo strony są budowane raz, przy wdrożeniu. */
-const useHoliday = () => useSyncExternalStore(subscribe, isHoliday, () => false);
+const useSeason = () => useSyncExternalStore(subscribe, seasonNow, () => null);
 
 // Stały, równomierny rozrzut zamiast losowania.
 const FLAKES = Array.from({ length: 36 }, (_, i) => {
@@ -39,8 +42,22 @@ const FLAKES = Array.from({ length: 36 }, (_, i) => {
   };
 });
 
-export function HolidaySnow() {
-  if (!useHoliday()) return null;
+const PARTY = ["#FFC93C", "#FF5C8A", "#38B6FF", "#3DDC84", "#B98CFF"];
+
+// Środek w procentach ekranu, średnica w pikselach i opóźnienie w sekundach.
+const BURSTS = [
+  { left: 12, top: 24, size: 220, delay: 0 },
+  { left: 84, top: 18, size: 260, delay: 1.7 },
+  { left: 46, top: 34, size: 200, delay: 3.4 },
+  { left: 90, top: 66, size: 200, delay: 5.1 },
+  { left: 8, top: 72, size: 240, delay: 6.8 },
+];
+
+/** Cząsteczki w tle strony: śnieg, a w Nowy Rok konfetti i fajerwerki. */
+export function HolidayParticles() {
+  const season = useSeason();
+  if (!season) return null;
+  const isNewYear = season === "newYear";
   return (
     <div
       aria-hidden="true"
@@ -52,17 +69,50 @@ export function HolidaySnow() {
           // Na telefonie połowa płatków.
           className={`holiday-flake ${i % 2 ? "hidden sm:block" : ""}`}
           style={{ ...style, width: size, height: size }}
-        />
+        >
+          <span
+            className={isNewYear ? "holiday-confetti" : "block h-full rounded-full bg-white"}
+            style={isNewYear ? { background: PARTY[i % PARTY.length], rotate: `${i * 47}deg` } : undefined}
+          />
+        </span>
       ))}
+      {isNewYear &&
+        BURSTS.map(({ left, top, size, delay }, i) => (
+          <svg
+            key={left}
+            viewBox="-50 -50 100 100"
+            className="holiday-burst"
+            style={{
+              left: `${left}%`,
+              top: `${top}%`,
+              width: size,
+              height: size,
+              margin: -size / 2,
+              animationDelay: `${delay}s`,
+            }}
+            stroke={PARTY[i % PARTY.length]}
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          >
+            {Array.from({ length: 18 }, (_, spark) => (
+              <path key={spark} d={spark % 2 ? "M20 0H29" : "M35 0H48"} transform={`rotate(${spark * 20})`} />
+            ))}
+          </svg>
+        ))}
     </div>
   );
 }
 
-const BULBS = ["#FF4D5E", "#FFC93C", "#3DDC84", "#38B6FF"];
+const LIGHTS = {
+  christmas: { wire: "#2E7D4F", bulbs: ["#FF4D5E", "#FFC93C", "#3DDC84", "#38B6FF"] },
+  newYear: { wire: "#A67C1E", bulbs: ["#FFC93C", "#FF5C8A", "#FFE9A8", "#B98CFF"] },
+};
 
 /** Lampki zwisające spod górnego paska. */
 export function HolidayLights() {
-  if (!useHoliday()) return null;
+  const season = useSeason();
+  if (!season) return null;
+  const { wire, bulbs } = LIGHTS[season];
   return (
     <svg
       aria-hidden="true"
@@ -70,9 +120,9 @@ export function HolidayLights() {
     >
       <defs>
         <pattern id="holiday-lights" width="160" height="28" patternUnits="userSpaceOnUse">
-          <path d="M0 1 Q80 23 160 1" fill="none" stroke="#2E7D4F" strokeWidth="2" />
-          {BULBS.map((color, i) => {
-            const f = (i + 0.5) / BULBS.length;
+          <path d="M0 1 Q80 23 160 1" fill="none" stroke={wire} strokeWidth="2" />
+          {bulbs.map((color, i) => {
+            const f = (i + 0.5) / bulbs.length;
             const cx = f * 160;
             const cy = 1 + 44 * f * (1 - f) + 5;
             return (
@@ -91,7 +141,7 @@ export function HolidayLights() {
 
 /** Zaspa leżąca na górnej krawędzi stopki. */
 export function HolidayDrift() {
-  if (!useHoliday()) return null;
+  if (useSeason() !== "christmas") return null;
   return (
     <svg
       aria-hidden="true"
@@ -106,9 +156,21 @@ export function HolidayDrift() {
   );
 }
 
-/** Czapka Mikołaja do rysunku donata w polu 200 na 200. */
-export function SantaHat() {
-  if (!useHoliday()) return null;
+/** Czapka Mikołaja albo sylwestrowa do rysunku donata w polu 200 na 200. */
+export function HolidayHat() {
+  const season = useSeason();
+  if (!season) return null;
+  if (season === "newYear") {
+    return (
+      <g transform="translate(120 25) rotate(16) scale(0.85)">
+        <path d="M-34 0L0 -66L34 0Q0 12 -34 0Z" fill="#7C3AED" />
+        <path d="M-25.8 -16L-15.5 -36Q0 -30 15.5 -36L25.8 -16Q0 -6 -25.8 -16Z" fill="#FFC93C" />
+        <g fill="#FF5C8A" stroke="#FFE9A8" strokeWidth="3">
+          <circle cy="-66" r="10" />
+        </g>
+      </g>
+    );
+  }
   return (
     <g transform="translate(126 26) rotate(22) scale(88)">
       <path
